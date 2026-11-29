@@ -4822,7 +4822,7 @@ const SPELLS_DB = [
         "n": "Megalon",
         "c": 3,
         "t": "Universal",
-        "e": "Encantamento",
+        "e": "Transmutação",
         "ex": "padrão",
         "a": "toque",
         "al": "1 animal ou monstro",
