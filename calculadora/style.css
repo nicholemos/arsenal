@@ -680,7 +680,9 @@ select {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-family: var(--font-heading);
+  /* Mesma fonte da lista aberta: a fonte decorativa "Tormenta" deixava o valor
+     selecionado com tipografia diferente das opções (e ruim com acentos). */
+  font-family: var(--font-body);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -704,6 +706,21 @@ select option {
   background: var(--bg-dark-surface);
   color: var(--text-primary);
   font-family: var(--font-body);
+  font-weight: 400;
+}
+
+/* Grupos de fonte no seletor de raças (Básico, Ameaças, Bestiário...) */
+select optgroup {
+  background: var(--bg-dark-base);
+  color: var(--gold-secondary);
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.theme-classic select optgroup {
+  background: #f0ece4;
+  color: var(--gold-primary);
 }
 
 /* Checkboxes da Lista */

@@ -70,16 +70,53 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── POPULAR SELETOR ───────────────────────────────────────
-    function populateRaceSelect() {
-        while (racaSelect.options.length > 1) racaSelect.remove(1);
-        for (const raceId in RACE_DATA) {
-            const race = RACE_DATA[raceId];
-            const opt = document.createElement('option');
-            opt.value = raceId;
-            opt.textContent = race.name;
-            opt.dataset.raceType = race.type;
-            racaSelect.appendChild(opt);
-        }
+    // As raças são agrupadas por fonte (<optgroup>) e em ordem alfabética.
+    // O seletor é reconstruído a cada mudança de filtro, em vez de esconder
+    // <option> com display:none (que não funciona no Safari/iOS).
+    const RACE_GROUPS = [
+        { type: 'base', label: 'Tormenta20' },
+        { type: 'ghanor', label: 'Ghanor' },
+        { type: 'ameacas', label: 'Ameaças de Arton' },
+        { type: 'DHracas', label: 'Heróis de Arton' },
+        { type: 'bestiario', label: 'Bestiário de Arton' },
+        { type: 'dragaobrasil', label: 'Dragão Brasil' },
+        { type: 'outraRaca', label: 'Outras fontes' }
+    ];
+
+    function getActiveRaceTypes() {
+        const active = new Set(['base']);
+        document.querySelectorAll('.race-filter:checked').forEach(cb => active.add(cb.dataset.raceType));
+        return active;
+    }
+
+    // keepId: raça que deve continuar na lista mesmo fora dos filtros ativos
+    // (permite carregar uma raça salva ou vinda da URL).
+    function populateRaceSelect(keepId = racaSelect.value) {
+        const active = getActiveRaceTypes();
+        const groups = [...RACE_GROUPS];
+        Object.values(RACE_DATA).forEach(r => {
+            if (r.type && !groups.some(g => g.type === r.type)) groups.push({ type: r.type, label: r.type });
+        });
+
+        racaSelect.innerHTML = '';
+        racaSelect.appendChild(new Option('Outros', 'outros'));
+
+        groups.forEach(g => {
+            const ids = Object.keys(RACE_DATA)
+                .filter(id => RACE_DATA[id].type === g.type && (active.has(g.type) || id === keepId))
+                .sort((a, b) => RACE_DATA[a].name.localeCompare(RACE_DATA[b].name, 'pt-BR'));
+            if (!ids.length) return;
+            const og = document.createElement('optgroup');
+            og.label = g.label;
+            ids.forEach(id => {
+                const opt = new Option(RACE_DATA[id].name, id);
+                opt.dataset.raceType = g.type;
+                og.appendChild(opt);
+            });
+            racaSelect.appendChild(og);
+        });
+
+        racaSelect.value = keepId && RACE_DATA[keepId] ? keepId : 'outros';
     }
 
     // ── TABELA ───────────────────────────────────────────────
@@ -170,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateAvailablePoints() {
         const { base, spent, available } = getPointUsage();
         pontosDisponiveisSpan.textContent = available;
-        pontosDisponiveisSpan.style.color = available < 0 ? 'red' : 'black';
+        pontosDisponiveisSpan.style.color = available < 0 ? '#b00000' : '';
         const te = document.getElementById('pontos_total');
         const ge = document.getElementById('pontos_gastos');
         if (te) te.textContent = base;
@@ -179,7 +216,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── APLICAR ATRIBUTOS RACIAIS ─────────────────────────────
+    // Bônus fixos da última aplicação (null = nenhuma escolha livre a preservar).
+    // Zerado a cada troca de raça em handleRaceChange.
+    let _racialChoiceBase = null;
+
+    // Aplica os bônus da raça preservando os +1 livres que o jogador já
+    // distribuiu. Antes, marcar uma bênção/mutação/herança (Kallyanach, Osteon,
+    // Vampiro, Yidishan, Golem Mashin...) zerava as escolhas de atributo.
     function applyRaceAttributes(attrs, isChoice, choiceCount, lockedAttrs = [], maxPerAttr = 1) {
+        attrs = attrs || {};
+        lockedAttrs = lockedAttrs || [];
+        maxPerAttr = maxPerAttr || 1;
+
+        const extras = {};
+        if (isChoice && _racialChoiceBase) {
+            ATTRIBUTES.forEach(a => {
+                const el = document.getElementById(`${a}_racial`);
+                const diff = (parseInt(el?.value, 10) || 0) - (_racialChoiceBase[a] || 0);
+                if (diff > 0) extras[a] = Math.min(diff, maxPerAttr);
+            });
+        }
+
+        applyRaceAttributesRaw(attrs, isChoice, choiceCount, lockedAttrs, maxPerAttr);
+        _racialChoiceBase = isChoice ? { ...attrs } : null;
+
+        let restante = choiceCount || 0;
+        Object.entries(extras).forEach(([a, d]) => {
+            if (lockedAttrs.includes(a) || restante <= 0) return;
+            const v = Math.min(d, restante);
+            restante -= v;
+            const el = document.getElementById(`${a}_racial`);
+            if (!el) return;
+            el.dataset.previousValue = String(attrs[a] || 0);
+            el.value = (attrs[a] || 0) + v;
+            el.dispatchEvent(new Event('change')); // recalcula pontos e caixas cinzas
+        });
+    }
+
+    function applyRaceAttributesRaw(attrs, isChoice, choiceCount, lockedAttrs = [], maxPerAttr = 1) {
         // 1. Reseta e limpa todos os inputs raciais antes de aplicar a nova raça
         document.querySelectorAll('input.attr-racial').forEach(input => {
             const newEl = input.cloneNode(true);
@@ -550,6 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('attribute-table').style.background = '';
         document.getElementById('racial-powers-list').innerHTML = '';
         _currentRacialPowers = [];
+        _racialChoiceBase = null; // raça nova: não herda escolhas da anterior
 
         if (!race || raceId === 'outros') { applyRaceAttributes({}, false, 0); updateAll(); return; }
 
@@ -1089,10 +1164,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── FEÉRICO ────────────────────────────────────────────────
-    let _feericoPrevBase = null; // bônus fixos das bênçãos na última atualização
     function createFeericoUi(container) {
         if (typeof FEERICO_BENCAOS === 'undefined') return;
-        _feericoPrevBase = null;
         const entries = Object.entries(FEERICO_BENCAOS);
         container.innerHTML = `
         <details class="fold" style="margin-top:12px">
@@ -1140,27 +1213,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const { baseAttributes, isChoice, choiceCount, maxChoicePerAttribute, selectedPowers } = race.calculateAttributes();
 
-        // Guarda os +1 livres já escolhidos (valor atual − bônus fixo das bênçãos anteriores),
-        // pois applyRaceAttributes zera os inputs raciais a cada chamada.
-        const extras = [];
-        if (_feericoPrevBase) {
-            ATTRIBUTES.forEach(attr => {
-                const el = document.getElementById(`${attr}_racial`);
-                const diff = (parseInt(el?.value, 10) || 0) - (_feericoPrevBase[attr] || 0);
-                if (diff > 0) extras.push(attr);
-            });
-        }
-
+        // applyRaceAttributes já preserva os +1 livres por cima dos bônus das bênçãos
         applyRaceAttributes(baseAttributes, isChoice, choiceCount, [], maxChoicePerAttribute);
-
-        // Reaplica os +1 livres por cima dos novos bônus das bênçãos
-        extras.forEach(attr => {
-            const el = document.getElementById(`${attr}_racial`);
-            if (!el) return;
-            el.value = (baseAttributes[attr] || 0) + 1;
-            el.dispatchEvent(new Event('change')); // recalcula pontos gastos e caixas cinzas
-        });
-        _feericoPrevBase = { ...baseAttributes };
 
         renderRacialPowers(race, selectedPowers);
         updateAll();
@@ -1226,25 +1280,35 @@ document.addEventListener('DOMContentLoaded', () => {
     if (RACE_DATA.lobisomem) RACE_DATA.lobisomem.createCustomUi = createLobisomemUi;
 
     // ── UPDATE FUNÇÕES ─────────────────────────────────────────
-    function updateGolemAttributes() {
-        const raceId = racaSelect.value;
-        const race = RACE_DATA[raceId];
-        if (raceId !== 'golem') return;
-
-        // Capturamos todos os dados processados pelo calculateAttributes do Golem
-        const { baseAttributes, isChoice, choiceCount, maxChoicePerAttribute, selectedPowers } = race.calculateAttributes();
-
-        // 1. Aplicamos os atributos (isso cuida da tabela e dos inputs de escolha)
-        applyRaceAttributes(baseAttributes, isChoice, choiceCount, race.lockedChoiceAttributes, maxChoicePerAttribute);
-
-        // 2. Renderizamos os poderes (passamos o objeto da raça e a lista de poderes dinâmicos)
-        // O renderizador vai juntar os poderes fixos com os que o Golem "montou" agora
-        renderRacialPowers(race, selectedPowers);
-
-        // 3. Atualizamos o restante da UI
-        updateAll();
+    // Raças cujo racas.js define calculateAttributes() seguem o mesmo fluxo:
+    // calcula → aplica atributos → renderiza poderes → atualiza a tela.
+    function makeCalcUpdater(raceKey) {
+        return function () {
+            if (racaSelect.value !== raceKey) return;
+            const race = RACE_DATA[raceKey];
+            if (!race?.calculateAttributes) return;
+            const r = race.calculateAttributes() || {};
+            applyRaceAttributes(
+                r.baseAttributes || {},
+                !!r.isChoice,
+                r.choiceCount || 0,
+                r.lockedChoiceAttributes || race.lockedChoiceAttributes || [],
+                r.maxChoicePerAttribute || 1
+            );
+            renderRacialPowers(race, r.selectedPowers || []);
+            updateAll();
+        };
     }
 
+    const updateGolemAttributes = makeCalcUpdater('golem');
+    const updateAberrantAttributes = makeCalcUpdater('aberrant');
+    // Kobold: antes os atributos (Des +2, For −1) nunca eram aplicados e os
+    // talentos escolhidos não iam para a lista de poderes/ficha.
+    const updateKoboldAttributes = makeCalcUpdater('kobold');
+    const updateMoreauAttributes = makeCalcUpdater('moreau');
+    const updateDuendeAttributes = makeCalcUpdater('duende');
+    const updateOsteonAttributes = makeCalcUpdater('osteon');
+    const updateYidishanAttributes = makeCalcUpdater('yidishan');
 
     // ── LICANTROPIA: poderes dinâmicos (usado pela raça Licantropo e pela maldição em outras raças) ──
     function buildLicantropiaDynamicPowers(tipo, controlar, forma, opts = {}) {
@@ -1644,85 +1708,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
-    function updateAberrantAttributes() {
-        const race = RACE_DATA.aberrant;
-        if (!race?.calculateAttributes) return;
-        const r = race.calculateAttributes();
-        applyRaceAttributes(r.baseAttributes, r.isChoice, r.choiceCount, r.lockedChoiceAttributes, r.maxChoicePerAttribute);
-        renderRacialPowers(race, r.selectedPowers || []);
-        updateAll();
-    }
-
     function updateKallyanachAttributes() {
+        if (racaSelect.value !== 'kallyanach') return;
         const race = RACE_DATA.kallyanach;
-        // aplica atributos de escolha normalmente
         applyRaceAttributes(race.attributes, race.isChoice, race.choiceCount, race.lockedChoiceAttributes, race.maxChoicePerAttribute);
-        // renderiza poderes dinâmicos pelo getter
         renderRacialPowers(race, race.getSelectedPowers());
-        updateAll();
-    }
-
-    function updateKoboldAttributes() {
-        const race = RACE_DATA.kobold;
-        if (!race?.calculateAttributes) return;
-        race.calculateAttributes();
-        renderRacialPowers(race, []);
-        updateAll();
-    }
-
-    function updateMoreauAttributes() {
-        const race = RACE_DATA.moreau;
-        if (!race?.calculateAttributes) return;
-        const r = race.calculateAttributes();
-        applyRaceAttributes(r.baseAttributes, r.isChoice, r.choiceCount, [], r.maxChoicePerAttribute);
-        renderRacialPowers(race, r.selectedPowers || []);
-        updateAll();
-    }
-
-    function updateDuendeAttributes() {
-        const race = RACE_DATA.duende;
-        if (!race?.calculateAttributes) return;
-        const r = race.calculateAttributes();
-        applyRaceAttributes(r.baseAttributes, r.isChoice, r.choiceCount, [], r.maxChoicePerAttribute);
-        renderRacialPowers(race, r.selectedPowers || []);
-        updateAll();
-    }
-
-    function updateOsteonAttributes() {
-        const race = RACE_DATA.osteon;
-        if (!race?.calculateAttributes) return;
-        const r = race.calculateAttributes();
-        applyRaceAttributes(r.baseAttributes, r.isChoice, r.choiceCount, r.lockedChoiceAttributes, r.maxChoicePerAttribute);
-        renderRacialPowers(race, r.selectedPowers || []);
-        updateAll();
-    }
-    function updateYidishanAttributes() {
-        const race = RACE_DATA.yidishan;
-        if (!race?.calculateAttributes) return;
-        const r = race.calculateAttributes();
-        applyRaceAttributes(r.baseAttributes, r.isChoice, r.choiceCount, r.lockedChoiceAttributes, r.maxChoicePerAttribute);
-        renderRacialPowers(race, r.selectedPowers || []);
         updateAll();
     }
 
     // ── FILTRO ────────────────────────────────────────────────
     function handleFilterChange() {
-        const sel = new Set();
-        document.querySelectorAll('.race-filter:checked').forEach(cb => sel.add(cb.dataset.raceType));
-        const selectedRaceId = racaSelect.value;
-        Array.from(racaSelect.options).forEach(opt => {
-            if (opt.value === 'outros') { opt.style.display = 'block'; return; }
-            const rd = RACE_DATA[opt.value];
-            if (rd) {
-                // Nunca esconde a raça que está atualmente selecionada (permite raças fora do filtro serem salvas)
-                const visivel = rd.type === 'base' || sel.has(rd.type) || opt.value === selectedRaceId;
-                opt.style.display = visivel ? 'block' : 'none';
-            }
-        });
-        if (racaSelect.options[racaSelect.selectedIndex]?.style.display === 'none') {
-            racaSelect.value = 'outros'; handleRaceChange();
-            return;
-        }
+        // Reconstrói a lista; a raça atualmente selecionada nunca some
+        populateRaceSelect(racaSelect.value);
         // Atualiza a exibição da licantropia quando os filtros de fonte mudarem
         updateLicantropiaOverlay();
     }
@@ -1741,8 +1738,8 @@ document.addEventListener('DOMContentLoaded', () => {
             sel.selectedIndex = 0;
         });
 
-        // 3. Voltar raça para "outros"
-        racaSelect.value = 'outros';
+        // 3. Voltar raça para "outros" (e tirar da lista raças fora dos filtros)
+        populateRaceSelect('outros');
         handleRaceChange();
 
         // 4. Zerar distribuição de pontos
@@ -1804,40 +1801,40 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('t20_calc_state', JSON.stringify(state));
     }
 
+    // Retorna true se havia um estado salvo válido.
     function loadState() {
-        const saved = localStorage.getItem('t20_calc_state');
-        if (!saved) return;
-        const state = JSON.parse(saved);
+        let state;
+        try { state = JSON.parse(localStorage.getItem('t20_calc_state') || 'null'); } catch (e) { state = null; }
+        if (!state || typeof state !== 'object') return false;
 
         // 1. Restaura os filtros de livros
-        if (state.filtrosLivros) {
-            state.filtrosLivros.forEach(f => {
-                const cb = document.getElementById(f.id);
-                if (cb) cb.checked = f.checked;
-            });
-        }
+        (state.filtrosLivros || []).forEach(f => {
+            const cb = document.getElementById(f.id);
+            if (cb) cb.checked = f.checked;
+        });
 
-        // 2. Atualiza a visibilidade do select (isso esconde o que não está nos filtros)
-        handleFilterChange();
+        // 2. Monta a lista mantendo a raça salva (mesmo fora dos filtros) e a seleciona
+        populateRaceSelect(state.racaId);
+        handleRaceChange();
 
-        // 3. FORÇA a exibição da raça salva (mesmo que o filtro esteja desativado)
-        const savedOption = Array.from(racaSelect.options).find(opt => opt.value === state.racaId);
-        if (savedOption) {
-            savedOption.style.display = 'block'; // Garante que ela exista visualmente
-            racaSelect.value = state.racaId;
-            handleRaceChange();
+        // 3. Configuração da coluna "Outros"
+        if (state.configColOutros) {
+            const toggle = document.getElementById('toggleOutrosInput');
+            toggle.checked = true;
+            document.querySelectorAll('.outros-col').forEach(col => { col.style.display = 'table-cell'; });
         }
 
         // 4. Restaura Pontos e Atributos
-        basePoints = state.basePoints;
+        if (Number.isFinite(state.basePoints)) basePoints = state.basePoints;
         ATTRIBUTES.forEach(attr => {
-            document.getElementById(attr).value = state.baseAttributes[attr] || 0;
-            document.getElementById(`${attr}_outros`).value = state.outrosAttributes[attr] || 0;
+            document.getElementById(attr).value = state.baseAttributes?.[attr] || 0;
+            document.getElementById(`${attr}_outros`).value = state.outrosAttributes?.[attr] || 0;
         });
+        updateAll();
 
         // 5. Restaura UI específica da raça com um delay para o DOM carregar
         setTimeout(() => {
-            state.customChoices.forEach(choice => {
+            (state.customChoices || []).forEach(choice => {
                 const el = document.getElementById(choice.id);
                 if (el) {
                     if (el.type === 'checkbox') el.checked = choice.value;
@@ -1849,12 +1846,13 @@ document.addEventListener('DOMContentLoaded', () => {
             // Restaura bônus raciais editáveis (como Humano)
             ATTRIBUTES.forEach(attr => {
                 const input = document.getElementById(`${attr}_racial`);
-                if (input && state.racialChoices[attr]) {
+                if (input && state.racialChoices?.[attr]) {
                     input.value = state.racialChoices[attr];
                 }
             });
             updateAll();
         }, 150);
+        return true;
     }
 
     // ── EXPORT PARA FICHA ────────────────────────────────────
@@ -1870,6 +1868,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let tamanho = race?.tamanho || 'Médio';
         const gt = document.getElementById('golem-tamanho'); if (gt?.value) tamanho = gt.value;
         const dt = document.getElementById('duende-tamanho'); if (dt?.value) tamanho = dt.value;
+        if (tamanho === 'Medio') tamanho = 'Médio'; // value dos selects de Golem/Duende vem sem acento
         const licSel = getLicantropiaSelection(); // raça Licantropo ou maldição em outra raça
         if (licSel && licSel.forma === 'fera') {
             if (licSel.tipoKey === 'rato') tamanho = 'Minúsculo';
@@ -1936,17 +1935,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── INICIALIZAÇÃO ─────────────────────────────────────────
     populateAttributeTable();
     hideOutrosColumn();
-    populateRaceSelect();
+    populateRaceSelect('outros');
 
     const params = new URLSearchParams(window.location.search);
     const urlRaceId = params.get('raca');
     if (urlRaceId && RACE_DATA[urlRaceId]) {
         applyUrlRace(urlRaceId);
         applyUrlAttributes(params);
-    } else {
-        loadState();
+    } else if (!loadState()) {
         handleRaceChange();
-        handleFilterChange();
     }
 
     // ── URL: atributos já distribuídos (vindos da ficha) ─────
@@ -1996,16 +1993,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const filterCb = document.querySelector(`.race-filter[data-race-type="${raceType}"]`);
             if (filterCb) filterCb.checked = true;
         }
-        handleFilterChange();
-
-        // Seta a raça no select e limpa estado salvo (a URL tem prioridade)
-        const opt = Array.from(racaSelect.options).find(o => o.value === raceId);
-        if (opt) {
-            opt.style.display = 'block';
-            racaSelect.value = raceId;
-            localStorage.removeItem('t20_calc_state');
-            handleRaceChange();
-        }
+        // Monta a lista já com a raça e a seleciona (a URL tem prioridade sobre o estado salvo)
+        localStorage.removeItem('t20_calc_state');
+        populateRaceSelect(raceId);
+        handleRaceChange();
     }
 
 });
