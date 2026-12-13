@@ -351,46 +351,33 @@
   <script src="racas_dragaobrasil.js"></script>
   <!-- Lógica da calculadora -->
   <script src="script.js"></script>
-  <!-- Toggle tema -->
+  <!-- Tema (o script fica no fim do body, então os botões já existem) -->
   <script>
     (function () {
-      var body = document.body;
-      var key = 't20_theme';
+      var KEY = 't20_theme';
+      var root = document.documentElement, body = document.body;
 
       function applyTheme(theme) {
-        body.classList.remove('theme-dark', 'theme-classic');
-        document.documentElement.classList.remove('theme-dark', 'theme-classic');
-        if (theme === 'dark') {
-          body.classList.add('theme-dark');
-          document.documentElement.classList.add('theme-dark');
-        } else if (theme === 'classic') {
-          body.classList.add('theme-classic');
-          document.documentElement.classList.add('theme-classic');
-        }
-
-        document.querySelectorAll('.theme-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-theme') === theme);
+        ['dark', 'classic'].forEach(function (t) {
+          root.classList.toggle('theme-' + t, theme === t);
+          body.classList.toggle('theme-' + t, theme === t);
         });
-        localStorage.setItem(key, theme);
+        document.querySelectorAll('.theme-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        localStorage.setItem(KEY, theme);
       }
 
-      var saved = localStorage.getItem(key);
+      // Migra a chave antiga, se existir
+      var saved = localStorage.getItem(KEY);
       if (!saved) {
-        var oldTheme = localStorage.getItem('calculadoraTheme') || localStorage.getItem('hubTheme');
-        if (oldTheme === 'dark') saved = 'dark';
-        else if (oldTheme === 'classic' || oldTheme === 'light') saved = 'classic';
-        else saved = 'blood';
+        var old = localStorage.getItem('calculadoraTheme') || localStorage.getItem('hubTheme');
+        saved = old === 'dark' ? 'dark' : (old === 'classic' || old === 'light') ? 'classic' : 'blood';
       }
       applyTheme(saved);
 
-      document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.theme-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            applyTheme(btn.getAttribute('data-theme'));
-          });
-        });
-        // Garante estado inicial dos botões
-        applyTheme(localStorage.getItem(key) || saved);
+      document.querySelectorAll('.theme-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyTheme(btn.dataset.theme); });
       });
     })();
   </script>

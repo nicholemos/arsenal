@@ -137,17 +137,7 @@
 }
 
 .theme-classic body {
-  background-color: var(--bg-dark-base) !important;
-  background-image: radial-gradient(circle at center, #f0e8d0 0%, var(--bg-dark-base) 100%) !important;
   color: var(--text-primary) !important;
-}
-
-.theme-classic .header-subtitle {
-  color: var(--text-secondary);
-}
-
-.theme-classic .header::after {
-  background: linear-gradient(90deg, transparent, var(--border-color), transparent);
 }
 
 .theme-classic .filters-section,
@@ -183,24 +173,6 @@
 
 .theme-classic .config-row:hover {
   background: rgba(212, 61, 53, 0.03);
-}
-
-.theme-classic .header-theme-btn {
-  color: var(--gold-primary);
-  border-color: var(--border-color);
-  background: rgba(212, 61, 53, 0.06);
-}
-
-.theme-classic .header-home-btn {
-  color: var(--gold-primary);
-  border-color: var(--border-color);
-  background: rgba(212, 61, 53, 0.06);
-}
-
-.theme-classic .header-home-btn:hover,
-.theme-classic .header-theme-btn:hover {
-  border-color: var(--gold-primary);
-  box-shadow: 0 0 10px var(--gold-glow);
 }
 
 .theme-classic .selector-button {
@@ -516,8 +488,7 @@ body {
   z-index: 10;
 }
 
-.header-home-btn,
-.header-theme-btn {
+.header-home-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -531,30 +502,14 @@ body {
   background: rgba(0, 0, 0, 0.15);
   border: 1px solid var(--border-color);
   color: var(--gold-primary);
-}
-
-.header-home-btn {
   padding: 7px 12px;
   border-radius: 8px;
   gap: 5px;
 }
 
-.header-home-btn:hover,
-.header-theme-btn:hover {
+.header-home-btn:hover {
   border-color: var(--gold-primary);
   box-shadow: 0 0 10px var(--gold-glow);
-}
-
-.header-theme-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  padding: 0;
-}
-
-.header-theme-btn:hover {
-  transform: scale(1.1);
 }
 
 @media (max-width: 768px) {
@@ -1900,15 +1855,13 @@ input[type="checkbox"]:checked + .slider:before {
   color: #bdc3c7 !important;
 }
 
-.theme-classic .header-home-btn,
-.theme-classic .header-theme-btn {
+.theme-classic .header-home-btn {
   color: #ecf0f1 !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
   background: rgba(0, 0, 0, 0.2) !important;
 }
 
-.theme-classic .header-home-btn:hover,
-.theme-classic .header-theme-btn:hover {
+.theme-classic .header-home-btn:hover {
   border-color: #e74c3c !important;
   box-shadow: 0 0 10px rgba(231, 76, 60, 0.3) !important;
 }

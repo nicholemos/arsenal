@@ -32,52 +32,9 @@
 //  com a arte/gif que preferir para cada raça.
 // ============================================================
 
-// ── BÊNÇÃOS VAMPÍRICAS ───────────────────────────────────────
-// Escolha 1 no nível inicial (racialPowers.Bênção Vampírica); bênçãos
-// adicionais podem ser adquiridas depois no lugar de poderes de classe.
+// As Bênçãos Vampíricas ficam em racas.js (VAMPIRO_BENCAOS, versão do
+// Bestiário). A versão de playtest do Dragão Brasil foi removida.
 (function() {
-const VAMPIRO_BENCAOS = {
-    curaAcelerada: {
-        name: 'Cura Acelerada',
-        desc: 'No início de cada um dos seus turnos, pode gastar 1 PM para recuperar 5 PV. A partir do 5º nível, pode escolher esta bênção uma segunda vez para aumentar a cura para 10 PV por PM gasto.'
-    },
-    dominacaoVampirica: {
-        name: 'Dominação Vampírica',
-        desc: 'Gasta uma ação completa e 3 PM para sussurrar palavras de controle a um humanoide em alcance curto. O alvo fica confuso, enfeitiçado ou fascinado até o final da cena, ou perde as memórias da última hora, à sua escolha (Vontade CD Car evita). Uma criatura só pode ser alvo uma vez por cena. Pré-requisito: Presença Majestosa.'
-    },
-    drenarSangue: {
-        name: 'Drenar Sangue',
-        desc: 'Gasta uma ação padrão para drenar sangue de uma criatura viva que esteja agarrando: causa 2d6 de dano de perfuração por patamar e recupera a mesma quantidade de PV. Conta como se alimentar.'
-    },
-    formaDeLobo: {
-        name: 'Forma de Lobo',
-        desc: 'Gasta uma ação padrão e 3 PM para se transformar em um lobo (como o efeito básico de Forma Selvagem Feroz). Torna-se Médio (se já não for), recebe +3m de deslocamento e uma mordida de 1d6 (ou aumenta o dano de uma mordida existente em um passo).'
-    },
-    formaDeMorcego: {
-        name: 'Forma de Morcego',
-        desc: 'Gasta uma ação padrão e 3 PM para se transformar em um morcego: torna-se Minúsculo (+5 em Furtividade, −5 em manobras) e recebe deslocamento de voo 12m. O equipamento é absorvido e retorna ao normalizar. Dura o quanto desejar, mas termina se atacar, lançar magia ou sofrer dano.'
-    },
-    garras: {
-        name: 'Garras',
-        desc: 'Suas mãos são duas armas naturais de garras (dano 1d6, crítico ×2, corte). Uma vez por rodada, ao usar a ação agredir, pode gastar 1 PM para um ataque corpo a corpo extra com uma garra livre. Também pode usá-las como arma secundária em habilidades que exijam uma (como Estilo de Duas Armas).'
-    },
-    mantoDasSombras: {
-        name: 'Manto das Sombras',
-        desc: 'Pode lançar Invisibilidade, mas apenas em si mesmo. Caso aprenda novamente essa magia, seu custo diminui em −1 PM.'
-    },
-    passoVampirico: {
-        name: 'Passo Vampírico',
-        desc: 'Recebe +3m de deslocamento e deslocamento de escalada igual ao seu deslocamento padrão.'
-    },
-    presencaMajestosa: {
-        name: 'Presença Majestosa',
-        desc: 'Recebe a habilidade Presença Aristocrática. Se já possuir essa habilidade, seu custo diminui em −1 PM e a CD para resistir a ela aumenta em +2.'
-    },
-    resilienciaSombria: {
-        name: 'Resiliência Sombria',
-        desc: 'Recebe redução de dano 5/luz. Pré-requisito: Presença Majestosa, 5º nível de personagem.'
-    }
-};
 
 // ── BÊNÇÃO DAS FADAS (Feérico) ───────────────────────────────
 // Escolha 4 no nível inicial (racialPowers.Bênção das Fadas); cada bênção
@@ -527,7 +484,6 @@ const RACE_DATA_DRAGAOBRASIL = {
 // Se este arquivo for carregado sozinho, cria-se um RACE_DATA só com
 // as raças do Dragão Brasil.
 window.RACE_DATA = Object.assign(window.RACE_DATA || {}, RACE_DATA_DRAGAOBRASIL);
-window.VAMPIRO_BENCAOS = VAMPIRO_BENCAOS;
 window.FEERICO_BENCAOS = FEERICO_BENCAOS;
 window.QAREEN_UBANERI_LINHAGENS = QAREEN_UBANERI_LINHAGENS;
 window.QAREEN_UBANERI_INTRO = QAREEN_UBANERI_INTRO;

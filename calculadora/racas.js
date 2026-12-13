@@ -140,6 +140,7 @@ const GOLEM_CHASSI = {
         attrs: { forca: 1, constituicao: 2, carisma: -1 }, label: 'Carne', tamanho: null,
         img: 'https://media1.tenor.com/m/1o2Q-Xm8BXcAAAAd/cindry-onepiece-cindry-smile.gif',
         attrDesc: 'Força +1, Constituição +2, Carisma −1.',
+        bloqueios: { fontes: ['Vapor'], elementos: ['Fogo', 'Frio'] },
         powers: [{ name: 'Chassi de Carne', desc: 'Deslocamento 6m (não reduzido por carga/armadura). Imunidade a metamorfose e trevas. Dano de fogo e frio causa lentidão por 1d4 rodadas. Não pode usar fontes Elemental (água ou fogo) ou Vapor.' }]
     },
     espelho: {
@@ -158,6 +159,7 @@ const GOLEM_CHASSI = {
         attrs: { constituicao: 2 }, label: 'Gelo Eterno', tamanho: null,
         img: 'https://media1.tenor.com/m/rkcCInlO04YAAAAd/%C3%A9s%C3%B3bater.gif',
         attrDesc: 'Constituição +2.',
+        bloqueios: { fontes: ['Vapor'], elementos: ['Fogo'] },
         powers: [{ name: 'Chassi de Gelo', desc: 'Deslocamento 6m (não reduzido por carga/armadura). Imunidade a frio, redução de fogo 10. Não pode usar fonte Elemental (fogo) ou Vapor.' }]
     },
     pedra: {
@@ -177,6 +179,20 @@ const GOLEM_CHASSI = {
         img: 'https://i.makeagif.com/media/4-07-2022/5_ya8P.gif',
         attrDesc: 'Força +1, Carisma +2.',
         powers: [{ name: 'Chassi Inevitável', desc: 'Você pode gastar 1 PM para marcar uma criatura em alcance curto como culpada. Até o fim da cena, ou até você usar esta habilidade em outra criatura, você sempre sabe onde a criatura culpada está e, uma vez por rodada, um de seus ataques contra essa criatura causa +1d6 pontos de dano de luz.' }]
+    },
+    palha: {
+        attrs: { forca: 1, destreza: 1 }, label: 'Palha', tamanho: null,
+        img: 'https://i.pinimg.com/originals/0f/36/2d/0f362d076c6b883cb9d84f649d1a5efd.gif',
+        attrDesc: 'Força +1, Destreza +1.',
+        bloqueios: { tamanhos: ['Grande'] },
+        powers: [{ name: 'Chassi de Palha', desc: 'Você recebe redução de dano 5/corte ou fogo e +2 em Furtividade em florestas, e pode lançar Controlar Plantas (CD For); caso aprenda novamente essa magia, seu custo diminui em –1 PM. Entretanto, você não pode escolher um tamanho inicial maior que Médio.' }]
+    },
+    topiaria: {
+        attrs: { destreza: 2, sabedoria: 1, inteligencia: -1 }, label: 'Topiaria', tamanho: null,
+        img: 'https://media.tenor.com/wwjPNE09iW4AAAAM/danny-phantom-undergrowth.gif',
+        attrDesc: 'Destreza +2, Sabedoria +1, Inteligência −1.',
+        bloqueios: { fontes: ['Vapor'], elementos: ['Fogo'] },
+        powers: [{ name: 'Chassi de Topiaria', desc: 'Você recebe Natureza Vegetal e +2 em testes para agarrar e desarmar. Além disso, pode gastar uma ação de movimento para se posicionar como uma planta. Enquanto você permanecer nessa posição e completamente imóvel, outras criaturas precisam passar em um teste de Percepção (oposto por sua Enganação ou Furtividade com um bônus de +10) para perceber que você é uma criatura. Por fim, você não pode escolher elemental (fogo) ou vapor como sua fonte de energia.' }]
     },
 };
 
@@ -545,12 +561,12 @@ const DUENDE_PRESENTES = {
 // A ascendência define o tipo de dano da Resistência Elemental (RD 10).
 // Chaves iguais às usadas na ficha (charRaceApplied.qareenElemento).
 const QAREEN_ELEMENTOS = {
-    frio:         { name: 'Frio',         label: 'Água (Frio)',       dano: 'frio' },
+    frio: { name: 'Frio', label: 'Água (Frio)', dano: 'frio' },
     eletricidade: { name: 'Eletricidade', label: 'Ar (Eletricidade)', dano: 'eletricidade' },
-    fogo:         { name: 'Fogo',         label: 'Fogo',              dano: 'fogo' },
-    acido:        { name: 'Ácido',        label: 'Terra (Ácido)',     dano: 'ácido' },
-    luz:          { name: 'Luz',          label: 'Luz',               dano: 'luz' },
-    trevas:       { name: 'Trevas',       label: 'Trevas',            dano: 'trevas' }
+    fogo: { name: 'Fogo', label: 'Fogo', dano: 'fogo' },
+    acido: { name: 'Ácido', label: 'Terra (Ácido)', dano: 'ácido' },
+    luz: { name: 'Luz', label: 'Luz', dano: 'luz' },
+    trevas: { name: 'Trevas', label: 'Trevas', dano: 'trevas' }
 };
 
 // ── RACE_DATA ─────────────────────────────────────────────────
@@ -670,7 +686,8 @@ const RACE_DATA = {
         imageUrl: 'https://i.redd.it/37rebhpgjag91.gif'
     },
 
-    lefou: {name: 'Lefou',type: 'base',tamanho: 'Médio', raca: 'Monstro',
+    lefou: {
+        name: 'Lefou', type: 'base', tamanho: 'Médio', raca: 'Monstro',
         attributes: { carisma: -1 },
         isChoice: true,
         choiceCount: 3,
@@ -782,7 +799,8 @@ const RACE_DATA = {
 
     // ── GOLEM (complexo) ──────────────────────────────────────
 
-    golem: {name: 'Golem',type: 'base',tamanho: null, raca: 'Construto',
+    golem: {
+        name: 'Golem', type: 'base', tamanho: null, raca: 'Construto',
         attributes: {},
         isChoice: false,
         bonusMessage: 'Força +1, Carisma −1 (cumulativo com Chassi e Tamanho)',
@@ -846,6 +864,7 @@ const RACE_DATA = {
             const chassiSelect = container.querySelector('#golem-chassi');
             const fonteSelect = container.querySelector('#golem-fonte');
             const elementalSelect = container.querySelector('#golem-elemental-type');
+            const tamanhoSelect = container.querySelector('#golem-tamanho');
             const checkMaravilha = container.querySelector('#golem-use-maravilha');
             const maravilhaWrapper = container.querySelector('#maravilha-select-wrapper');
 
@@ -857,36 +876,26 @@ const RACE_DATA = {
                 if (chassi !== 'mashin') checkMaravilha.checked = false;
                 maravilhaWrapper.classList.toggle('hidden', !checkMaravilha.checked);
 
-                // Reset de disables
-                Array.from(fonteSelect.options).forEach(opt => opt.disabled = false);
-                Array.from(elementalSelect.options).forEach(opt => opt.disabled = false);
-
-                // Travas de Carne (Sem Vapor, Sem Fogo/Frio Elemental)
-                if (chassi === 'carne') {
-                    fonteSelect.querySelector('option[value="Vapor"]').disabled = true;
-                    elementalSelect.querySelector('option[value="Fogo"]').disabled = true;
-                    elementalSelect.querySelector('option[value="Frio"]').disabled = true;
-                    if (fonteSelect.value === 'Vapor') fonteSelect.value = '';
-                }
-                // Travas de Gelo Eterno (Sem Vapor, Sem Fogo Elemental)
-                if (chassi === 'gelo') {
-                    fonteSelect.querySelector('option[value="Vapor"]').disabled = true;
-                    elementalSelect.querySelector('option[value="Fogo"]').disabled = true;
-                    if (fonteSelect.value === 'Vapor') fonteSelect.value = '';
-                }
+                // Travas do chassi (GOLEM_CHASSI[...].bloqueios): Carne, Gelo Eterno e
+                // Topiaria não usam Vapor nem certos elementos; Palha não pode ser Grande.
+                // Uma opção já escolhida que fique bloqueada volta para "Selecione".
+                const bloqueios = GOLEM_CHASSI[chassi]?.bloqueios || {};
+                const travar = (select, lista = []) => {
+                    Array.from(select.options).forEach(opt => { opt.disabled = lista.includes(opt.value); });
+                    if (lista.includes(select.value)) select.value = '';
+                };
+                travar(fonteSelect, bloqueios.fontes);
+                travar(elementalSelect, bloqueios.elementos);
+                travar(tamanhoSelect, bloqueios.tamanhos);
+                container.querySelector('#golem-elemental-options').classList.toggle('hidden', fonteSelect.value !== 'Elemental');
 
                 updateGolemAttributes();
             };
 
             chassiSelect.addEventListener('change', validateOptions);
             checkMaravilha.addEventListener('change', validateOptions);
-            fonteSelect.addEventListener('change', e => {
-                document.getElementById('golem-elemental-options').classList.toggle('hidden', e.target.value !== 'Elemental');
-                validateOptions();
-            });
-
-            container.querySelectorAll('#golem-elemental-type, #golem-tamanho, #golem-maravilha')
-                .forEach(s => s.addEventListener('change', updateGolemAttributes));
+            [fonteSelect, elementalSelect, tamanhoSelect].forEach(s => s.addEventListener('change', validateOptions));
+            container.querySelector('#golem-maravilha').addEventListener('change', updateGolemAttributes);
         },
 
         calculateAttributes() {
@@ -1188,11 +1197,11 @@ const RACE_DATA = {
                             name: `Memória Póstuma (${selectedRace.name})`,
                             desc: `Você herda a habilidade "${opt.name}" da raça ${selectedRace.name} e seu tamanho (${tamanho}). ${opt.desc}`
                         };
-                      })
+                    })
                     : [{
                         name: `Memória Póstuma (${selectedRace.name})`,
                         desc: `Você herda habilidades da raça ${selectedRace.name} e seu tamanho (${tamanho}).`
-                      }];
+                    }];
                 memoriaLabel = selectedRace.name;
             } else if (config) {
                 const powerIndex = document.getElementById('osteon-power')?.value;
@@ -2510,11 +2519,11 @@ const RACE_DATA = {
                             name: `Natureza Orgânica (${selectedRace.name})`,
                             desc: `Você herda a habilidade "${opt.name}" da raça ${selectedRace.name} e seu tamanho (${tamanho}). ${opt.desc}`
                         };
-                      })
+                    })
                     : [{
                         name: `Natureza Orgânica (${selectedRace.name})`,
                         desc: `Você herda habilidades da raça ${selectedRace.name} e seu tamanho (${tamanho}).`
-                      }];
+                    }];
                 naturezaLabel = selectedRace.name;
             } else if (config) {
                 const powerIndex = document.getElementById('yidishan-power')?.value;
@@ -3311,10 +3320,67 @@ const RACE_DATA = {
         source: 'Bestiário'
     },
 
+    drigg: {
+        name: "Drigg",
+        type: "bestiario",
+        tamanho: "Pequeno",
+        raca: "Humanoide",
+        attributes: { destreza: 2, sabedoria: 1, forca: -1 },
+        isChoice: false,
+        bonusMessage: "Destreza +2, Sabedoria +1, Força −1",
+        racialPowers: [
+            {
+                name: "Arsenal Primitivo",
+                desc: "A CD para resistir aos seus venenos aumenta em +2. Você trata armas primitivas (sem custo em T$, como bordão) ou de osso entalhado como ágeis."
+            },
+            {
+                name: "Faro",
+                desc: "Você possui olfato apurado. Contra inimigos em alcance curto que você não possa perceber, você não fica desprevenido e camuflagem total só te dá 20% de chance de falha."
+            },
+            {
+                name: "Ribeirinho Diminuto",
+                desc: "Você tem deslocamento de 6m. Recebe deslocamento de natação igual ao terrestre e não sofre redução por terreno difícil natural."
+            }
+        ],
+        imageUrl: "https://www.enworld.org/media/gnome-im-a-monster-gif.169382/full",
+        source: "Bestiário"
+    },
+
+    khelkkar: {
+        name: "Khelk'Kar",
+        type: "bestiario",
+        tamanho: "Grande",
+        raca: "Monstro",
+        attributes: { forca: 2, constituicao: 1, carisma: -2 },
+        isChoice: false,
+        bonusMessage: "Força +2, Constituição +1, Carisma −2",
+        racialPowers: [
+            {
+                name: "Fera das Sanguinárias",
+                desc: "Você é uma criatura do tipo monstro, com imunidade a veneno e visão no escuro."
+            },
+            {
+                name: "Ferrão",
+                desc: "Você possui um ferrão natural (dano 1d6, crítico x2, perfuração, mais veneno). Uma vez por rodada, quando usa agredir para atacar com outra arma, pode gastar 1 PM para fazer um ataque corpo a corpo extra com o ferrão. O veneno do ferrão causa perda de 1d6 PV."
+            },
+            {
+                name: "Pinças",
+                desc: "Você possui duas pinças no lugar das mãos. Elas não permitem empunhar itens, mas permitem manipulá-los de outras formas. Se a ação pedir teste, você sofre -2 nele. Se ambas estiverem livres, pode usá-las como uma única arma natural (dano 1d10, crítico x2, corte). Uma vez por rodada, quando usa agredir para atacar com outra arma, pode gastar 1 PM para fazer um ataque extra com as pinças."
+            },
+            {
+                name: "Anatomia Incomum",
+                desc: "Você tem deslocamento de 12m e deslocamento de escalada igual ao terrestre. Não pode vestir itens, a não ser que sejam mágicos ou adaptados para você (demora um dia e custa 50% do preço do item, sem contar melhorias)."
+            }
+        ],
+        imageUrl: "https://miro.medium.com/v2/resize:fit:828/format:webp/1*i6uWdMrVTr-lWPmxWiwnzw.gif",
+        source: "Bestiário"
+    },
+
 };
 
 
 // Exportar para uso global
 window.RACE_DATA = RACE_DATA;
 window.SURAGEL_HERANCAS = SURAGEL_HERANCAS;
+window.VAMPIRO_BENCAOS = VAMPIRO_BENCAOS;
 window.QAREEN_ELEMENTOS = QAREEN_ELEMENTOS;

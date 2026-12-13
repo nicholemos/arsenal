@@ -5,69 +5,66 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    const $ = id => document.getElementById(id);
     const ATTRIBUTES = ['forca', 'destreza', 'constituicao', 'inteligencia', 'sabedoria', 'carisma'];
-    const racaSelect = document.getElementById('raca');
+    const racaSelect = $('raca');
     const attributeTableBody = document.querySelector('#attribute-table tbody');
 
-    makeDraggable(document.getElementById('opcoes'));
-
-    const togglePontos = document.getElementById('togglePontos');
-    const pontosInput = document.getElementById('pontosInput');
-    const salvarPontosBtn = document.getElementById('salvarPontos');
-    const pontosDisponiveisSpan = document.getElementById('pontos_disponiveis');
+    const togglePontos = $('togglePontos');
+    const pontosInput = $('pontosInput');
+    const salvarPontosBtn = $('salvarPontos');
+    const toggleOutros = $('toggleOutrosInput');
+    const pontosDisponiveisSpan = $('pontos_disponiveis');
     let basePoints = 10;
 
     // Poderes atualmente visíveis (base + dinâmicos) — usado pelo export
     let _currentRacialPowers = [];
 
     // ── CONFIG: pontos editáveis ──────────────────────────────
-    togglePontos.addEventListener('change', () => {
-        const on = togglePontos.checked;
+    function setPontosEditor(on) {
+        togglePontos.checked = on;
         pontosInput.classList.toggle('hidden', !on);
         salvarPontosBtn.classList.toggle('hidden', !on);
         if (on) pontosInput.value = basePoints;
-    });
+    }
+    togglePontos.addEventListener('change', () => setPontosEditor(togglePontos.checked));
 
     salvarPontosBtn.addEventListener('click', () => {
         const v = parseInt(pontosInput.value, 10);
         if (!isNaN(v) && v >= 0) {
-            basePoints = v; updateAll();
-            togglePontos.checked = false;
-            pontosInput.classList.add('hidden');
-            salvarPontosBtn.classList.add('hidden');
+            basePoints = v;
+            setPontosEditor(false);
+            updateAll();
         } else {
             alert('Por favor, insira um valor numérico válido e não negativo.');
-            pontosInput.value = pontosDisponiveisSpan.textContent;
+            pontosInput.value = basePoints;
         }
     });
 
     // ── CONFIG: coluna "Outros" ───────────────────────────────
-    document.getElementById('toggleOutrosInput').addEventListener('change', (e) => {
-        const cols = document.querySelectorAll('.outros-col');
-        cols.forEach(col => {
-            col.style.display = e.target.checked ? 'table-cell' : 'none';
-        });
-        if (!e.target.checked) { document.querySelectorAll('.attr-outros').forEach(i => i.value = 0); updateAll(); }
-    });
-
-    function hideOutrosColumn() {
-        document.querySelectorAll('.outros-col').forEach(col => col.style.display = 'none');
+    function setOutrosVisible(on) {
+        toggleOutros.checked = on;
+        document.querySelectorAll('.outros-col').forEach(col => col.classList.toggle('show', on));
     }
+    toggleOutros.addEventListener('change', () => {
+        setOutrosVisible(toggleOutros.checked);
+        if (!toggleOutros.checked) { document.querySelectorAll('.attr-outros').forEach(i => i.value = 0); updateAll(); }
+    });
 
     // ── CONFIG: modal ─────────────────────────────────────────
-    document.getElementById('config-button').addEventListener('click', () => {
-        document.getElementById('configOverlay').classList.add('active');
-        document.getElementById('configModal').classList.add('active');
-        document.getElementById('configModal').setAttribute('aria-hidden', 'false');
-    });
-    document.getElementById('close-config-button').addEventListener('click', closeConfigModal);
-    document.getElementById('configOverlay').addEventListener('click', closeConfigModal);
-
-    function closeConfigModal() {
-        document.getElementById('configOverlay').classList.remove('active');
-        document.getElementById('configModal').classList.remove('active');
-        document.getElementById('configModal').setAttribute('aria-hidden', 'true');
+    // O .modal cobre a tela inteira por cima do overlay, então o clique "fora"
+    // da caixa chega no próprio .modal (antes o clique no overlay nunca chegava).
+    const configModal = $('configModal');
+    function setConfigModal(open) {
+        $('configOverlay').classList.toggle('active', open);
+        configModal.classList.toggle('active', open);
+        configModal.setAttribute('aria-hidden', String(!open));
     }
+    $('config-button').addEventListener('click', () => setConfigModal(true));
+    $('close-config-button').addEventListener('click', () => setConfigModal(false));
+    configModal.addEventListener('click', e => { if (e.target === configModal) setConfigModal(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setConfigModal(false); });
+    makeDraggable($('opcoes'));
 
     // ── POPULAR SELETOR ───────────────────────────────────────
     // As raças são agrupadas por fonte (<optgroup>) e em ordem alfabética.
@@ -167,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let v = parseInt(input.value, 10);
         if (isNaN(v) || input.value.trim() === '') { input.value = input.dataset.previousValue; flashInvalid(input); }
         else { v = Math.max(-1, Math.min(4, v)); input.value = v; }
-        if (calculateAvailablePoints() < 0) { input.value = input.dataset.previousValue; flashInvalid(input); }
+        if (getPointUsage().available < 0) { input.value = input.dataset.previousValue; flashInvalid(input); }
         updateAll();
     }
 
@@ -180,15 +177,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── PONTOS ────────────────────────────────────────────────
     const costTable = { '-1': -1, '0': 0, '1': 1, '2': 2, '3': 4, '4': 7 };
 
-    function calculateAvailablePoints() {
-        let cost = 0;
-        ATTRIBUTES.forEach(attr => { const v = parseInt(document.getElementById(attr).value); if (!isNaN(v)) cost += costTable[v] || 0; });
-        return (togglePontos.checked ? (parseInt(pontosInput.value, 10) || basePoints) : basePoints) - cost;
-    }
-
     function getPointUsage() {
         let spent = 0;
-        ATTRIBUTES.forEach(attr => { const v = parseInt(document.getElementById(attr).value, 10); if (!isNaN(v)) spent += costTable[v] ?? 0; });
+        ATTRIBUTES.forEach(attr => { const v = parseInt($(attr).value, 10); if (!isNaN(v)) spent += costTable[v] ?? 0; });
         const base = togglePontos.checked ? (parseInt(pontosInput.value, 10) || basePoints) : basePoints;
         return { base, spent, available: base - spent };
     }
@@ -197,10 +188,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateTotals() {
         ATTRIBUTES.forEach(attr => {
-            const b = parseInt(document.getElementById(attr).value) || 0;
-            const r = parseInt(document.getElementById(`${attr}_racial`).value) || 0;
-            const o = parseInt(document.getElementById(`${attr}_outros`).value) || 0;
-            document.getElementById(`total_${attr}`).textContent = b + r + o;
+            const b = parseInt($(attr).value) || 0;
+            const r = parseInt($(`${attr}_racial`).value) || 0;
+            const o = parseInt($(`${attr}_outros`).value) || 0;
+            $(`total_${attr}`).textContent = b + r + o;
         });
     }
 
@@ -208,10 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const { base, spent, available } = getPointUsage();
         pontosDisponiveisSpan.textContent = available;
         pontosDisponiveisSpan.style.color = available < 0 ? '#b00000' : '';
-        const te = document.getElementById('pontos_total');
-        const ge = document.getElementById('pontos_gastos');
-        if (te) te.textContent = base;
-        if (ge) ge.textContent = spent;
+        $('pontos_total').textContent = base;
+        $('pontos_gastos').textContent = spent;
         if (available < 0) { pontosDisponiveisSpan.classList.remove('points-pulse'); void pontosDisponiveisSpan.offsetWidth; pontosDisponiveisSpan.classList.add('points-pulse'); }
     }
 
@@ -231,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const extras = {};
         if (isChoice && _racialChoiceBase) {
             ATTRIBUTES.forEach(a => {
-                const el = document.getElementById(`${a}_racial`);
+                const el = $(`${a}_racial`);
                 const diff = (parseInt(el?.value, 10) || 0) - (_racialChoiceBase[a] || 0);
                 if (diff > 0) extras[a] = Math.min(diff, maxPerAttr);
             });
@@ -245,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (lockedAttrs.includes(a) || restante <= 0) return;
             const v = Math.min(d, restante);
             restante -= v;
-            const el = document.getElementById(`${a}_racial`);
+            const el = $(`${a}_racial`);
             if (!el) return;
             el.dataset.previousValue = String(attrs[a] || 0);
             el.value = (attrs[a] || 0) + v;
@@ -271,6 +260,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isChoice) return;
 
         const editables = document.querySelectorAll('input.attr-racial');
+        // Quantos +1 livres já foram distribuídos acima dos bônus fixos
+        const spentChoice = () => Array.from(editables).reduce((sum, i) => {
+            const base = attrs[i.id.replace('_racial', '')] || 0;
+            const v = parseInt(i.value, 10);
+            return sum + ((isNaN(v) ? base : v) - base);
+        }, 0);
 
         editables.forEach(input => {
             const attrName = input.id.replace('_racial', '');
@@ -299,55 +294,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 else if (v > max) v = max;
                 inp.value = v;
 
-                // Cálculo de quantos pontos foram distribuídos no total
-                let totalSpent = 0;
-                editables.forEach(i => {
-                    const attrKey = i.id.replace('_racial', '');
-                    const valorBaseOriginal = attrs[attrKey] || 0;
-                    let valorAtual = parseInt(i.value, 10);
-                    if (isNaN(valorAtual)) valorAtual = valorBaseOriginal;
-                    totalSpent += (valorAtual - valorBaseOriginal);
-                });
-
-                // Se estourar o limite de pontos da raça
-                if (totalSpent > choiceCount) {
+                // Se estourar o limite de pontos da raça, desfaz a alteração
+                if (spentChoice() > choiceCount) {
                     alert(`Você só pode distribuir ${choiceCount} pontos!`);
                     inp.value = inp.dataset.previousValue || min;
-
-                    // Recalcula o total gasto após o "rollback"
-                    totalSpent = 0;
-                    editables.forEach(i => {
-                        const attrKey = i.id.replace('_racial', '');
-                        const vBase = attrs[attrKey] || 0;
-                        totalSpent += (parseInt(i.value, 10) - vBase);
-                    });
                 } else {
                     inp.dataset.previousValue = inp.value;
                 }
 
-                // --- LÓGICA DE FEEDBACK VISUAL (CAIXAS CINZAS) ---
+                // Caixas cinzas: com os pontos esgotados, só ficam liberados os
+                // campos que já receberam ponto (para permitir reduzir).
+                const esgotado = spentChoice() >= choiceCount;
                 editables.forEach(i => {
                     const currentAttr = i.id.replace('_racial', '');
                     if (lockedAttrs.includes(currentAttr)) return;
-
-                    const vBaseOriginal = attrs[currentAttr] || 0;
-                    const vAtual = parseInt(i.value, 10) || 0;
-
-                    if (totalSpent >= choiceCount) {
-                        // Se pontos acabaram e este campo está zerado/base, desabilita e fica cinza
-                        if (vAtual === vBaseOriginal) {
-                            i.classList.add('disabled');
-                            i.disabled = true;
-                        } else {
-                            // Se tem ponto aqui, mantém habilitado para permitir reduzir
-                            i.classList.remove('disabled');
-                            i.disabled = false;
-                        }
-                    } else {
-                        // Se ainda tem pontos, libera todos os campos editáveis
-                        i.classList.remove('disabled');
-                        i.disabled = false;
-                    }
+                    const bloquear = esgotado && (parseInt(i.value, 10) || 0) === (attrs[currentAttr] || 0);
+                    i.classList.toggle('disabled', bloquear);
+                    i.disabled = bloquear;
                 });
 
                 updateAll(); // Atualiza os totais da tabela e pontos de compra
@@ -375,8 +338,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderRacialPowers(race, dynamicPowers = []) {
-        const list = document.getElementById('racial-powers-list');
-        const curseList = document.getElementById('licantropia-powers-list');
+        const list = $('racial-powers-list');
+        const curseList = $('licantropia-powers-list');
         if (!list) return;
         _lastRacialRender = { race, dynamicPowers };
         list.innerHTML = '';
@@ -489,7 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>`;
     }
     function initSpellPicker(pickId) {
-        const wrap = document.getElementById(`wrap-${pickId}`);
+        const wrap = $(`wrap-${pickId}`);
         if (!wrap) return;
         wrap.querySelectorAll('select.race-spell-select').forEach(sel => {
             if (sel.dataset.spellBound) return;
@@ -505,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cfg = race && Array.isArray(race.spellPicks)
             ? race.spellPicks.find(p => p.id === pickId)
             : null;
-        const wrap = document.getElementById(`wrap-${pickId}`);
+        const wrap = $(`wrap-${pickId}`);
         if (!cfg || !wrap) return;
         wrap.querySelectorAll('select.race-spell-select').forEach(sel => {
             const atual = sel.value;
@@ -515,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshSpellPickLocks(pickId);
     }
     function setSpellPickerVisible(pickId, on) {
-        const wrap = document.getElementById(`wrap-${pickId}`);
+        const wrap = $(`wrap-${pickId}`);
         if (!wrap) return;
         wrap.classList.toggle('hidden', !on);
         if (!on) wrap.querySelectorAll('select.race-spell-select').forEach(s => { s.value = ''; });
@@ -602,53 +565,66 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('t20CalcRaceSpells', JSON.stringify(items.map(i => i.name)));
         return items.length;
     }
-    // Exposto para os createCustomUi definidos em racas.js / racas_dragaobrasil.js
-    window.spellPickerFieldHtml = spellPickerFieldHtml;
-    window.initSpellPicker = initSpellPicker;
-    window.setSpellPickerVisible = setSpellPickerVisible;
-    window.spellOptionsHtml = spellOptionsHtml;
-    window.refreshSpellPickLocks = refreshSpellPickLocks;
+    // Usado pela Medusa Dracônica (racas_dragaobrasil.js)
     window.refreshSpellPickerPool = refreshSpellPickerPool;
+
+    // Liga os botões "?" que mostram/escondem a descrição de cada opção
+    function bindDescToggles(root, prefix) {
+        root.querySelectorAll('.bencao-desc-toggle').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                $(prefix + btn.dataset.toggle)?.classList.toggle('active');
+            });
+        });
+    }
+
+    // Item de checklist com botão "?" de descrição (bênçãos, mutações, talentos...)
+    function descCheckItemHtml({ cls, key, name, desc, descPrefix, inputId }) {
+        return `
+                <div class="bencao-item">
+                    <label class="check">
+                        <input type="checkbox" class="${cls}"${inputId ? ` id="${inputId}"` : ''} data-key="${key}" value="${key}">
+                        <span>${name}</span>
+                        <span class="bencao-desc-toggle" data-toggle="${key}" title="Ver descrição">?</span>
+                    </label>
+                    <div class="bencao-desc-body" id="${descPrefix}${key}">${desc || ''}</div>
+                </div>`;
+    }
 
     // ── TROCA DE RAÇA ─────────────────────────────────────────
     function handleRaceChange() {
         const raceId = racaSelect.value;
         const race = RACE_DATA[raceId];
-        const customUI = document.getElementById('race-specific-options');
-        const licContainer = document.getElementById('licantropia-container');
-        const curseList = document.getElementById('licantropia-powers-list');
-        customUI.innerHTML = '';
-        if (licContainer) licContainer.innerHTML = '';
-        if (curseList) curseList.innerHTML = '';
-        document.getElementById('bonusMessage').innerHTML = '';
-        document.getElementById('attribute-table').style.background = '';
-        document.getElementById('racial-powers-list').innerHTML = '';
+        const customUI = $('race-specific-options');
+        const table = $('attribute-table');
+        ['race-specific-options', 'licantropia-container', 'licantropia-powers-list', 'racial-powers-list', 'bonusMessage']
+            .forEach(id => { $(id).innerHTML = ''; });
+        table.style.background = '';
         _currentRacialPowers = [];
         _racialChoiceBase = null; // raça nova: não herda escolhas da anterior
 
-        if (!race || raceId === 'outros') { applyRaceAttributes({}, false, 0); updateAll(); return; }
+        if (!race) { applyRaceAttributes({}, false, 0); updateAll(); return; }
 
         // bonusMessage mostra APENAS bônus de atributos
-        document.getElementById('bonusMessage').innerHTML = race.bonusMessage || '';
+        $('bonusMessage').innerHTML = race.bonusMessage || '';
         if (race.imageUrl) {
-            document.getElementById('attribute-table').style.background = `url('${race.imageUrl}') no-repeat center center`;
-            document.getElementById('attribute-table').style.backgroundSize = '75% auto';
+            table.style.background = `url('${race.imageUrl}') no-repeat center center`;
+            table.style.backgroundSize = '75% auto';
         }
 
         if (race.createCustomUi) race.createCustomUi(customUI);
         renderRaceSpellPicks(customUI, race);
 
-        // Raças humanoides (e Humano) podem contrair a maldição da licantropia (quando Dragão Brasil ou Bestiário estiverem ativos)
-        // Adicionado ao licantropia-container (abaixo de racial-powers-list) para ser sempre o último poder
-        if (licContainer && canContractLicantropia(raceId)) {
-            appendLicantropiaOverlay(licContainer);
-        }
+        // Raças humanoides (e Humano) podem contrair a maldição da licantropia (quando Dragão Brasil ou Bestiário estiverem ativos).
+        // Fica em licantropia-container (abaixo de racial-powers-list) para ser sempre o último poder.
+        if (canContractLicantropia(raceId)) appendLicantropiaOverlay($('licantropia-container'));
 
-        const updateFn = window[`update${raceId.charAt(0).toUpperCase() + raceId.slice(1)}Attributes`];
-        if (typeof updateFn === 'function') {
+        const updateFn = getRaceUpdater(raceId);
+        if (updateFn) {
             updateFn();
         } else {
-            applyRaceAttributes(race.attributes, race.isChoice, race.choiceCount, race.lockedChoiceAttributes, race.maxChoicePerAttribute);
+            applyRaceDefaults(race);
             renderRacialPowers(race);
         }
         updateAll();
@@ -671,57 +647,68 @@ document.addEventListener('DOMContentLoaded', () => {
         container.querySelector('#suragel-heranca').addEventListener('change', updateSuragelAttributes);
     }
 
-    function updateAggelusAttributes() { updateSuragelAttributes(); }
-    function updateSulfureAttributes() { updateSuragelAttributes(); }
+    // Atalho para raças cujos atributos vêm direto de RACE_DATA
+    function applyRaceDefaults(race, attrs = race.attributes) {
+        applyRaceAttributes(attrs, race.isChoice, race.choiceCount, race.lockedChoiceAttributes, race.maxChoicePerAttribute);
+    }
 
     function updateSuragelAttributes() {
         const raceId = racaSelect.value;
         const race = RACE_DATA[raceId];
         if (raceId !== 'aggelus' && raceId !== 'sulfure') return;
 
-        const isVariante = document.getElementById('suragel-variante')?.checked;
-        document.getElementById('suragel-heranca-container').classList.toggle('hidden', !isVariante);
+        const isVariante = $('suragel-variante')?.checked;
+        $('suragel-heranca-container').classList.toggle('hidden', !isVariante);
+        $('bonusMessage').innerHTML = race.bonusMessage || '';
 
         let currentAttrs = { ...race.attributes };
-        document.getElementById('bonusMessage').innerHTML = race.bonusMessage || '';
-
-        // Filtragem de Poderes
-        let basePowers = [...race.racialPowers];
+        let basePowers = race.racialPowers;
         const dynamicPowers = [];
 
         if (isVariante) {
-            // Se for variante, removemos Luz Sagrada ou Sombras Profanas da lista base
-            basePowers = basePowers.filter(p =>
-                p.name !== 'Luz Sagrada' && p.name !== 'Sombras Profanas'
-            );
-
-            const herancaKey = document.getElementById('suragel-heranca')?.value;
+            // A variante troca Luz Sagrada / Sombras Profanas pela herança escolhida
+            basePowers = basePowers.filter(p => p.name !== 'Luz Sagrada' && p.name !== 'Sombras Profanas');
+            const herancaKey = $('suragel-heranca')?.value;
             const herancaData = SURAGEL_HERANCAS[herancaKey];
             if (herancaData) {
-                dynamicPowers.push({
-                    name: `Herança de ${herancaKey}`,
-                    desc: herancaData.description
-                });
+                dynamicPowers.push({ name: `Herança de ${herancaKey}`, desc: herancaData.description });
                 if (herancaData.action) currentAttrs = herancaData.action(currentAttrs);
             }
         }
 
-        applyRaceAttributes(currentAttrs, race.isChoice, race.choiceCount, race.lockedChoiceAttributes, race.maxChoicePerAttribute);
-
-        // Criamos um objeto temporário para o renderizador com os poderes filtrados + a herança
-        const temporaryRaceData = {
-            ...race,
-            racialPowers: basePowers
-        };
-
-        renderRacialPowers(temporaryRaceData, dynamicPowers);
+        applyRaceDefaults(race, currentAttrs);
+        renderRacialPowers({ ...race, racialPowers: basePowers }, dynamicPowers);
         updateAll();
     }
 
     // ── VAMPIRO ────────────────────────────────────────────────
+    // Raças herdáveis por "Resquícios da Outra Vida" que têm uma lista de
+    // escolhas própria (checklist "Escolha até 2"). As demais usam
+    // getInheritablePowerConfig (racas.js).
+    const VAMPIRO_RESQUICIOS_CHECKLIST = {
+        kallyanach: {
+            power: 'bencao', title: 'Bênçãos de Kallyadranoch', herda: 'a bênção',
+            db: () => typeof KALLYANACH_BENCAOS !== 'undefined' ? KALLYANACH_BENCAOS : null,
+            vazio: r => `Você herda a habilidade "Bênção de Kallyadranoch" da raça ${r} e seu tamanho (Médio). Escolha até 2 bênçãos.`
+        },
+        kobold: {
+            power: 'talentos', title: 'Talentos do Bando', herda: 'o talento',
+            db: () => typeof KOBOLD_TALENTS !== 'undefined' ? KOBOLD_TALENTS : null,
+            tamanho: ids => ids.includes('amontoados') ? 'Grande' : 'Médio',
+            vazio: r => `Você herda a habilidade "Talentos do Bando" da raça ${r} e seu tamanho (Médio). Escolha até 2 talentos.`
+        },
+        aberrant: {
+            power: 'mutacao', title: 'Mutações', herda: 'a mutação', sempre: true,
+            db: () => typeof ABERRANT_MUTATIONS !== 'undefined' ? ABERRANT_MUTATIONS : null,
+            vazio: r => `Você herda mutações da raça ${r} e seu tamanho (Médio). Escolha até 2 mutações.`
+        }
+    };
+    const KALLYANACH_ELEMENTOS = ['Ácido', 'Eletricidade', 'Fogo', 'Frio', 'Luz', 'Trevas'];
+    const checkedVampiroMuts = () => Array.from(document.querySelectorAll('.vampiro-mut:checked')).map(cb => cb.value);
+    const optionsHtml = list => '<option value="">Selecione</option>' + list.map(([v, t, sel]) => `<option value="${v}"${sel ? ' selected' : ''}>${t}</option>`).join('');
+
     function createVampiroUi(container) {
         if (typeof VAMPIRO_BENCAOS === 'undefined') return;
-        const entries = Object.entries(VAMPIRO_BENCAOS);
 
         const humanoidRaces = Object.entries(RACE_DATA)
             .filter(([key, r]) => (r.raca === 'Humanoide' || r.raca === 'Monstro') && key !== 'vampiro')
@@ -733,15 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <summary class="fold-summary">Bênção Vampírica <span class="fold-hint">Escolha 1</span></summary>
             <div class="checklist fold-body">
             <p style="margin:0 0 8px">Escolha um dos poderes a seguir. Você pode escolher outros desses poderes no lugar de poderes de classe.</p>
-            ${entries.map(([key, b]) => `
-                <div class="bencao-item">
-                    <label class="check">
-                        <input type="checkbox" class="vampiro-bencao" data-key="${key}">
-                        <span>${b.name}</span>
-                        <span class="bencao-desc-toggle" data-toggle="${key}" title="Ver descrição">?</span>
-                    </label>
-                    <div class="bencao-desc-body" id="desc-vampiro-${key}">${b.desc}</div>
-                </div>`).join('')}
+            ${Object.entries(VAMPIRO_BENCAOS).map(([key, b]) => descCheckItemHtml({ cls: 'vampiro-bencao', key, name: b.name, desc: b.desc, descPrefix: 'desc-vampiro-' })).join('')}
             </div>
         </details>
         <details class="fold" style="margin-top:12px">
@@ -761,15 +740,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div id="vampiro-power-select" class="hidden" style="margin-bottom:8px">
                     <label for="vampiro-power">Poder Herdado:</label>
-                    <select id="vampiro-power">
-                        <option value="">Selecione</option>
-                    </select>
+                    <select id="vampiro-power"><option value="">Selecione</option></select>
                 </div>
                 <div id="vampiro-subpower-select" class="hidden" style="margin-bottom:8px">
                     <label for="vampiro-subpower" id="vampiro-subpower-label">Opção:</label>
-                    <select id="vampiro-subpower">
-                        <option value="">Selecione</option>
-                    </select>
+                    <select id="vampiro-subpower"><option value="">Selecione</option></select>
                 </div>
                 <div id="vampiro-power-checklist" class="hidden" style="margin-bottom:8px">
                     <label><b id="vampiro-checklist-label">Poderes Herdados</b> <span class="fold-hint" id="vampiro-checklist-hint">Escolha até 1</span></label>
@@ -779,445 +754,226 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </details>`;
 
-        container.querySelectorAll('.bencao-desc-toggle').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const desc = document.getElementById('desc-vampiro-' + btn.dataset.toggle);
-                if (desc) desc.classList.toggle('active');
-            });
-        });
+        bindDescToggles(container, 'desc-vampiro-');
 
+        // Bênção vampírica: só uma marcada por vez
         container.querySelectorAll('.vampiro-bencao').forEach(cb => {
             cb.addEventListener('change', () => {
-                if (cb.checked) {
-                    container.querySelectorAll('.vampiro-bencao').forEach(other => {
-                        if (other !== cb) other.checked = false;
-                    });
-                }
+                if (cb.checked) container.querySelectorAll('.vampiro-bencao').forEach(o => { if (o !== cb) o.checked = false; });
                 updateVampiroAttributes();
             });
         });
 
-        const renderVampiroChecklist = (options, maxSelect, title, hintText) => {
-            const checklistDiv = document.getElementById('vampiro-power-checklist');
-            const checklistContainer = document.getElementById('vampiro-mutation-container');
-            const checklistLabel = document.getElementById('vampiro-checklist-label');
-            const checklistHint = document.getElementById('vampiro-checklist-hint');
+        const powerSelect = $('vampiro-power');
+        const subpowerSelect = $('vampiro-subpower');
+        const checklistContainer = $('vampiro-mutation-container');
+        const show = (id, on) => $(id).classList.toggle('hidden', !on);
 
-            if (checklistLabel) checklistLabel.textContent = title || 'Poderes Herdados';
-            if (checklistHint) checklistHint.textContent = hintText || `Escolha até ${maxSelect}`;
+        const hideChecklist = () => { show('vampiro-power-checklist', false); checklistContainer.innerHTML = ''; };
+        const hideSubpower = () => { show('vampiro-subpower-select', false); subpowerSelect.innerHTML = optionsHtml([]); };
 
-            checklistContainer.innerHTML = options.map(o => `
-                <div class="bencao-item">
-                    <label class="check">
-                        <input type="checkbox" class="vampiro-mut" id="vampiro-mut-${o.id}" value="${o.id}">
-                        <span>${o.name}</span>
-                        <span class="bencao-desc-toggle" data-toggle="${o.id}" title="Ver descrição">?</span>
-                    </label>
-                    <div class="bencao-desc-body" id="desc-vampiro-mut-${o.id}">${o.desc || ''}</div>
-                </div>`).join('');
-
-            checklistContainer.querySelectorAll('.bencao-desc-toggle').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const desc = document.getElementById('desc-vampiro-mut-' + btn.dataset.toggle);
-                    if (desc) desc.classList.toggle('active');
-                });
-            });
-
+        // options: [{ id, name, desc }]
+        const renderChecklist = (options, maxSelect, title) => {
+            $('vampiro-checklist-label').textContent = title;
+            $('vampiro-checklist-hint').textContent = `Escolha até ${maxSelect}`;
+            checklistContainer.innerHTML = options.map(o =>
+                descCheckItemHtml({ cls: 'vampiro-mut', key: o.id, name: o.name, desc: o.desc, descPrefix: 'desc-vampiro-mut-', inputId: `vampiro-mut-${o.id}` })
+            ).join('');
+            bindDescToggles(checklistContainer, 'desc-vampiro-mut-');
             checklistContainer.querySelectorAll('.vampiro-mut').forEach(cb => {
                 cb.addEventListener('change', () => {
-                    const count = checklistContainer.querySelectorAll('.vampiro-mut:checked').length;
-                    if (count > maxSelect) {
+                    if (checklistContainer.querySelectorAll('.vampiro-mut:checked').length > maxSelect) {
                         alert(`Você só pode escolher até ${maxSelect} ${maxSelect === 1 ? 'poder' : 'poderes'}!`);
                         cb.checked = false;
                     }
                     updateVampiroAttributes();
                 });
             });
-
-            checklistDiv.classList.remove('hidden');
+            show('vampiro-power-checklist', true);
         };
 
+        const renderSpecialChecklist = (cfg) => {
+            const db = cfg.db();
+            if (db) renderChecklist(Object.entries(db).map(([id, x]) => ({ id, name: x.name, desc: x.desc || '' })), 2, cfg.title);
+        };
+
+        // Troca do "Poder Herdado" (só as raças com escolhas próprias reagem aqui)
         const onVampiroPowerChange = () => {
-            const raceKey = document.getElementById('vampiro-race')?.value;
-            const powerVal = document.getElementById('vampiro-power')?.value;
-            const subpowerDiv = document.getElementById('vampiro-subpower-select');
-            const subpowerSelect = document.getElementById('vampiro-subpower');
-            const subpowerLabel = document.getElementById('vampiro-subpower-label');
-            const checklistDiv = document.getElementById('vampiro-power-checklist');
-            const checklistContainer = document.getElementById('vampiro-mutation-container');
+            const raceKey = $('vampiro-race')?.value;
+            const powerVal = powerSelect.value;
+            hideSubpower();
+            hideChecklist();
 
-            subpowerDiv.classList.add('hidden');
-            subpowerSelect.innerHTML = '<option value="">Selecione</option>';
-            checklistDiv.classList.add('hidden');
-            checklistContainer.innerHTML = '';
-
-            if (raceKey === 'kallyanach') {
-                if (powerVal === 'heranca') {
-                    subpowerLabel.textContent = 'Tipo da Herança:';
-                    const elementos = ['Ácido', 'Eletricidade', 'Fogo', 'Frio', 'Luz', 'Trevas'];
-                    subpowerSelect.innerHTML = '<option value="">Selecione</option>' +
-                        elementos.map(el => `<option value="${el}">${el} (RD 5)</option>`).join('');
-                    subpowerDiv.classList.remove('hidden');
-                } else if (powerVal === 'bencao') {
-                    if (typeof KALLYANACH_BENCAOS !== 'undefined') {
-                        const bencaoOptions = Object.entries(KALLYANACH_BENCAOS).map(([id, b]) => ({
-                            id,
-                            name: b.name,
-                            desc: b.desc || ''
-                        }));
-                        renderVampiroChecklist(bencaoOptions, 2, 'Bênçãos de Kallyadranoch', 'Escolha até 2');
-                    }
-                }
-            } else if (raceKey === 'kobold') {
-                if (powerVal === 'talentos') {
-                    if (typeof KOBOLD_TALENTS !== 'undefined') {
-                        const talentOptions = Object.entries(KOBOLD_TALENTS).map(([id, t]) => ({
-                            id,
-                            name: t.name,
-                            desc: t.desc || ''
-                        }));
-                        renderVampiroChecklist(talentOptions, 2, 'Talentos do Bando', 'Escolha até 2');
-                    }
-                }
-            } else if (raceKey === 'aberrant') {
-                if (powerVal === 'mutacao') {
-                    if (typeof ABERRANT_MUTATIONS !== 'undefined') {
-                        const mutOptions = Object.entries(ABERRANT_MUTATIONS).map(([id, m]) => ({
-                            id,
-                            name: m.name,
-                            desc: m.desc || ''
-                        }));
-                        renderVampiroChecklist(mutOptions, 2, 'Mutações', 'Escolha até 2');
-                    }
-                }
+            const cfg = VAMPIRO_RESQUICIOS_CHECKLIST[raceKey];
+            if (raceKey === 'kallyanach' && powerVal === 'heranca') {
+                $('vampiro-subpower-label').textContent = 'Tipo da Herança:';
+                subpowerSelect.innerHTML = optionsHtml(KALLYANACH_ELEMENTOS.map(el => [el, `${el} (RD 5)`]));
+                show('vampiro-subpower-select', true);
+            } else if (cfg && powerVal === cfg.power) {
+                renderSpecialChecklist(cfg);
             }
-
             updateVampiroAttributes();
         };
 
-        // Resquícios da Outra Vida
+        // Troca da raça herdada: monta as opções de poder
         const populateVampiroPowers = () => {
-            const raceKey = document.getElementById('vampiro-race')?.value;
-            const powerSelect = document.getElementById('vampiro-power');
-            const selectDiv = document.getElementById('vampiro-power-select');
-            const subpowerDiv = document.getElementById('vampiro-subpower-select');
-            const subpowerSelect = document.getElementById('vampiro-subpower');
-            const checklistDiv = document.getElementById('vampiro-power-checklist');
-            const checklistContainer = document.getElementById('vampiro-mutation-container');
+            const raceKey = $('vampiro-race')?.value;
             const race = raceKey ? RACE_DATA[raceKey] : null;
-
-            powerSelect.innerHTML = '<option value="">Selecione</option>';
-            subpowerSelect.innerHTML = '<option value="">Selecione</option>';
-            checklistContainer.innerHTML = '';
-            selectDiv.classList.add('hidden');
-            subpowerDiv.classList.add('hidden');
-            checklistDiv.classList.add('hidden');
-
+            powerSelect.innerHTML = optionsHtml([]);
+            show('vampiro-power-select', false);
+            hideSubpower();
+            hideChecklist();
             if (!race) return;
 
             if (raceKey === 'kallyanach') {
-                powerSelect.innerHTML = `
-                    <option value="">Selecione</option>
-                    <option value="heranca">Herança Dracônica</option>
-                    <option value="bencao">Bênção de Kallyadranoch (Escolha 2)</option>`;
-                selectDiv.classList.remove('hidden');
-                return;
-            }
-
-            if (raceKey === 'kobold') {
-                const baseOptions = (race.racialPowers || []).map((p, i) => `<option value="base_${i}">${p.name}</option>`).join('');
-                powerSelect.innerHTML = `
-                    <option value="">Selecione</option>
-                    ${baseOptions}
-                    <option value="talentos">Talentos do Bando (Escolha 2)</option>`;
-                selectDiv.classList.remove('hidden');
-                return;
-            }
-
-            if (raceKey === 'aberrant') {
-                powerSelect.innerHTML = `
-                    <option value="">Selecione</option>
-                    <option value="mutacao" selected>Mutação (Escolha 2)</option>`;
-                selectDiv.classList.remove('hidden');
-                if (typeof ABERRANT_MUTATIONS !== 'undefined') {
-                    renderVampiroChecklist(
-                        Object.entries(ABERRANT_MUTATIONS).map(([id, m]) => ({ id, name: m.name, desc: m.desc || '' })),
-                        2,
-                        'Mutações',
-                        'Escolha até 2'
-                    );
-                }
-                return;
-            }
-
-            const config = getInheritablePowerConfig(race);
-            if (!config) return;
-
-            if (config.type === 'checklist') {
-                renderVampiroChecklist(config.options, config.maxSelect || 1, 'Poderes Herdados', `Escolha até ${config.maxSelect || 1}`);
+                powerSelect.innerHTML = optionsHtml([['heranca', 'Herança Dracônica'], ['bencao', 'Bênção de Kallyadranoch (Escolha 2)']]);
+            } else if (raceKey === 'kobold') {
+                powerSelect.innerHTML = optionsHtml([
+                    ...(race.racialPowers || []).map((p, i) => [`base_${i}`, p.name]),
+                    ['talentos', 'Talentos do Bando (Escolha 2)']
+                ]);
+            } else if (raceKey === 'aberrant') {
+                powerSelect.innerHTML = optionsHtml([['mutacao', 'Mutação (Escolha 2)', true]]);
+                renderSpecialChecklist(VAMPIRO_RESQUICIOS_CHECKLIST.aberrant);
             } else {
-                config.options.forEach((p, i) => {
-                    const opt = document.createElement('option');
-                    opt.value = i;
-                    opt.textContent = p.name;
-                    powerSelect.appendChild(opt);
-                });
-                selectDiv.classList.remove('hidden');
+                const config = getInheritablePowerConfig(race);
+                if (!config) return;
+                if (config.type === 'checklist') {
+                    const max = config.maxSelect || 1;
+                    renderChecklist(config.options, max, 'Poderes Herdados');
+                    return;
+                }
+                powerSelect.innerHTML = optionsHtml(config.options.map((p, i) => [i, p.name]));
             }
+            show('vampiro-power-select', true);
         };
 
-        container.querySelector('#vampiro-resquicios').addEventListener('change', (e) => {
-            const checked = e.target.checked;
-            document.getElementById('vampiro-race-select').classList.toggle('hidden', !checked);
-            document.getElementById('vampiro-power-select').classList.add('hidden');
-            document.getElementById('vampiro-subpower-select').classList.add('hidden');
-            document.getElementById('vampiro-power-checklist').classList.add('hidden');
+        $('vampiro-resquicios').addEventListener('change', (e) => {
+            show('vampiro-race-select', e.target.checked);
+            show('vampiro-power-select', false);
+            show('vampiro-subpower-select', false);
+            show('vampiro-power-checklist', false);
             updateVampiroAttributes();
         });
-        container.querySelector('#vampiro-race').addEventListener('change', () => {
-            populateVampiroPowers();
-            updateVampiroAttributes();
-        });
-        container.querySelector('#vampiro-power').addEventListener('change', onVampiroPowerChange);
-        container.querySelector('#vampiro-subpower').addEventListener('change', updateVampiroAttributes);
+        $('vampiro-race').addEventListener('change', () => { populateVampiroPowers(); updateVampiroAttributes(); });
+        powerSelect.addEventListener('change', onVampiroPowerChange);
+        subpowerSelect.addEventListener('change', updateVampiroAttributes);
+    }
+
+    // Poderes gerados por "Resquícios da Outra Vida"
+    function getVampiroResquiciosPowers() {
+        if (!$('vampiro-resquicios')?.checked) return [];
+        const raceKey = $('vampiro-race')?.value;
+        const selectedRace = raceKey ? RACE_DATA[raceKey] : null;
+        if (!selectedRace) {
+            return [{
+                name: 'Resquícios da Outra Vida',
+                desc: 'Você se torna treinado em uma perícia ou recebe um poder geral. Alternativamente, pode herdar uma raça humanoide ou monstro.'
+            }];
+        }
+
+        const nome = selectedRace.name;
+        const titulo = `Resquícios da Outra Vida (${nome})`;
+        const herda = (oque, tamanho, desc) => `Você herda ${oque} da raça ${nome} e seu tamanho (${tamanho}).${desc !== undefined ? ' ' + desc : ''}`;
+        const generico = [{ name: titulo, desc: herda('uma habilidade', 'Médio') }];
+        const powerVal = $('vampiro-power')?.value;
+
+        const cfg = VAMPIRO_RESQUICIOS_CHECKLIST[raceKey];
+        if (cfg) {
+            if (cfg.sempre || powerVal === cfg.power) {
+                const ids = checkedVampiroMuts();
+                if (!ids.length) return [{ name: titulo, desc: cfg.vazio(nome) }];
+                const db = cfg.db() || {};
+                const tamanho = cfg.tamanho ? cfg.tamanho(ids) : 'Médio';
+                return ids.map(id => db[id]).filter(Boolean).map(x => ({
+                    name: `Resquícios da Outra Vida: ${x.name}`,
+                    desc: herda(`${cfg.herda} "${x.name}"`, tamanho, x.desc || '')
+                }));
+            }
+            if (raceKey === 'kallyanach' && powerVal === 'heranca') {
+                const el = $('vampiro-subpower')?.value;
+                return [{
+                    name: titulo,
+                    desc: el
+                        ? herda(`a habilidade "Herança Dracônica (${el})"`, 'Médio', `Você é uma criatura do tipo monstro e recebe redução 5 contra dano de ${el.toLowerCase()}.`)
+                        : herda('a habilidade "Herança Dracônica"', 'Médio', 'Escolha um tipo de energia.')
+                }];
+            }
+            if (raceKey === 'kobold' && powerVal?.startsWith('base_')) {
+                const p = selectedRace.racialPowers[parseInt(powerVal.replace('base_', ''), 10)];
+                return p ? [{ name: titulo, desc: herda(`a habilidade "${p.name}"`, 'Médio', p.desc || '') }] : [];
+            }
+            return generico;
+        }
+
+        const config = getInheritablePowerConfig(selectedRace);
+        if (!config) return [];
+        if (config.type === 'checklist') {
+            const ids = checkedVampiroMuts();
+            const first = ids.length ? config.options.find(o => o.id === ids[0]) : null;
+            const tamanho = getInheritedTamanho(raceKey, first);
+            if (!ids.length) return [{ name: titulo, desc: herda('habilidades', tamanho) }];
+            return ids.map(id => {
+                const opt = config.options.find(o => o.id === id);
+                return { name: titulo, desc: herda(`a habilidade "${opt.name}"`, tamanho, opt.desc) };
+            });
+        }
+        const idx = $('vampiro-power')?.value;
+        const power = idx !== '' ? config.options[parseInt(idx, 10)] : null;
+        const tamanho = getInheritedTamanho(raceKey, power);
+        return [{ name: titulo, desc: power ? herda(`a habilidade "${power.name}"`, tamanho, power.desc) : herda('uma habilidade', tamanho) }];
     }
 
     function updateVampiroAttributes() {
-        const raceId = racaSelect.value;
-        if (raceId !== 'vampiro') return;
-        const race = RACE_DATA[raceId];
+        if (racaSelect.value !== 'vampiro') return;
+        const race = RACE_DATA.vampiro;
+        applyRaceDefaults(race);
 
-        applyRaceAttributes(race.attributes, race.isChoice, race.choiceCount, race.lockedChoiceAttributes, race.maxChoicePerAttribute);
+        const bencaos = Array.from(document.querySelectorAll('.vampiro-bencao:checked'))
+            .map(cb => VAMPIRO_BENCAOS[cb.dataset.key]).filter(Boolean)
+            .map(b => ({ name: b.name, desc: b.desc }));
+        const resquicios = getVampiroResquiciosPowers();
 
-        const dynamicPowers = [];
-        document.querySelectorAll('.vampiro-bencao:checked').forEach(cb => {
-            const key = cb.dataset.key;
-            const bencao = VAMPIRO_BENCAOS[key];
-            if (bencao) dynamicPowers.push({ name: bencao.name, desc: bencao.desc });
-        });
-
-        // Resquícios da Outra Vida
-        const resquiciosChecked = document.getElementById('vampiro-resquicios')?.checked;
-        const resquiciosRaceKey = document.getElementById('vampiro-race')?.value;
-        const selectedRace = resquiciosRaceKey ? RACE_DATA[resquiciosRaceKey] : null;
-
-        let resquiciosLabel = null;
-
-        if (resquiciosChecked && selectedRace) {
-            resquiciosLabel = selectedRace.name;
-            const powerVal = document.getElementById('vampiro-power')?.value;
-
-            if (resquiciosRaceKey === 'kallyanach') {
-                if (powerVal === 'heranca') {
-                    const elemento = document.getElementById('vampiro-subpower')?.value;
-                    if (elemento) {
-                        dynamicPowers.push({
-                            name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                            desc: `Você herda a habilidade "Herança Dracônica (${elemento})" da raça ${selectedRace.name} e seu tamanho (Médio). Você é uma criatura do tipo monstro e recebe redução 5 contra dano de ${elemento.toLowerCase()}.`
-                        });
-                    } else {
-                        dynamicPowers.push({
-                            name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                            desc: `Você herda a habilidade "Herança Dracônica" da raça ${selectedRace.name} e seu tamanho (Médio). Escolha um tipo de energia.`
-                        });
-                    }
-                } else if (powerVal === 'bencao') {
-                    const selectedIds = Array.from(document.querySelectorAll('.vampiro-mut:checked')).map(cb => cb.value);
-                    if (selectedIds.length) {
-                        selectedIds.forEach(id => {
-                            const b = typeof KALLYANACH_BENCAOS !== 'undefined' ? KALLYANACH_BENCAOS[id] : null;
-                            if (b) {
-                                dynamicPowers.push({
-                                    name: `Resquícios da Outra Vida: ${b.name}`,
-                                    desc: `Você herda a bênção "${b.name}" da raça ${selectedRace.name} e seu tamanho (Médio). ${b.desc || ''}`
-                                });
-                            }
-                        });
-                    } else {
-                        dynamicPowers.push({
-                            name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                            desc: `Você herda a habilidade "Bênção de Kallyadranoch" da raça ${selectedRace.name} e seu tamanho (Médio). Escolha até 2 bênçãos.`
-                        });
-                    }
-                } else {
-                    dynamicPowers.push({
-                        name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                        desc: `Você herda uma habilidade da raça ${selectedRace.name} e seu tamanho (Médio).`
-                    });
-                }
-            } else if (resquiciosRaceKey === 'kobold') {
-                if (powerVal === 'talentos') {
-                    const selectedIds = Array.from(document.querySelectorAll('.vampiro-mut:checked')).map(cb => cb.value);
-                    const isGrande = selectedIds.includes('amontoados');
-                    const tamanho = isGrande ? 'Grande' : 'Médio';
-                    if (selectedIds.length) {
-                        selectedIds.forEach(id => {
-                            const t = typeof KOBOLD_TALENTS !== 'undefined' ? KOBOLD_TALENTS[id] : null;
-                            if (t) {
-                                dynamicPowers.push({
-                                    name: `Resquícios da Outra Vida: ${t.name}`,
-                                    desc: `Você herda o talento "${t.name}" da raça ${selectedRace.name} e seu tamanho (${tamanho}). ${t.desc || ''}`
-                                });
-                            }
-                        });
-                    } else {
-                        dynamicPowers.push({
-                            name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                            desc: `Você herda a habilidade "Talentos do Bando" da raça ${selectedRace.name} e seu tamanho (Médio). Escolha até 2 talentos.`
-                        });
-                    }
-                } else if (powerVal && powerVal.startsWith('base_')) {
-                    const idx = parseInt(powerVal.replace('base_', ''));
-                    const p = selectedRace.racialPowers[idx];
-                    if (p) {
-                        dynamicPowers.push({
-                            name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                            desc: `Você herda a habilidade "${p.name}" da raça ${selectedRace.name} e seu tamanho (Médio). ${p.desc || ''}`
-                        });
-                    }
-                } else {
-                    dynamicPowers.push({
-                        name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                        desc: `Você herda uma habilidade da raça ${selectedRace.name} e seu tamanho (Médio).`
-                    });
-                }
-            } else if (resquiciosRaceKey === 'aberrant') {
-                const selectedIds = Array.from(document.querySelectorAll('.vampiro-mut:checked')).map(cb => cb.value);
-                if (selectedIds.length) {
-                    selectedIds.forEach(id => {
-                        const m = typeof ABERRANT_MUTATIONS !== 'undefined' ? ABERRANT_MUTATIONS[id] : null;
-                        if (m) {
-                            dynamicPowers.push({
-                                name: `Resquícios da Outra Vida: ${m.name}`,
-                                desc: `Você herda a mutação "${m.name}" da raça ${selectedRace.name} e seu tamanho (Médio). ${m.desc || ''}`
-                            });
-                        }
-                    });
-                } else {
-                    dynamicPowers.push({
-                        name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                        desc: `Você herda mutações da raça ${selectedRace.name} e seu tamanho (Médio). Escolha até 2 mutações.`
-                    });
-                }
-            } else {
-                const config = getInheritablePowerConfig(selectedRace);
-                if (config?.type === 'checklist') {
-                    const selectedIds = Array.from(document.querySelectorAll('.vampiro-mut:checked')).map(cb => cb.value);
-                    const selectedPower = selectedIds.length ? config.options.find(o => o.id === selectedIds[0]) : null;
-                    const tamanho = getInheritedTamanho(resquiciosRaceKey, selectedPower);
-                    if (selectedIds.length) {
-                        selectedIds.forEach(id => {
-                            const opt = config.options.find(o => o.id === id);
-                            dynamicPowers.push({
-                                name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                                desc: `Você herda a habilidade "${opt.name}" da raça ${selectedRace.name} e seu tamanho (${tamanho}). ${opt.desc}`
-                            });
-                        });
-                    } else {
-                        dynamicPowers.push({
-                            name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                            desc: `Você herda habilidades da raça ${selectedRace.name} e seu tamanho (${tamanho}).`
-                        });
-                    }
-                } else if (config) {
-                    const powerIndex = document.getElementById('vampiro-power')?.value;
-                    const power = powerIndex !== '' ? config.options[parseInt(powerIndex)] : null;
-                    const tamanho = getInheritedTamanho(resquiciosRaceKey, power);
-                    dynamicPowers.push({
-                        name: `Resquícios da Outra Vida (${selectedRace.name})`,
-                        desc: power
-                            ? `Você herda a habilidade "${power.name}" da raça ${selectedRace.name} e seu tamanho (${tamanho}). ${power.desc}`
-                            : `Você herda uma habilidade da raça ${selectedRace.name} e seu tamanho (${tamanho}).`
-                    });
-                }
-            }
-        } else if (resquiciosChecked) {
-            dynamicPowers.push({
-                name: 'Resquícios da Outra Vida',
-                desc: 'Você se torna treinado em uma perícia ou recebe um poder geral. Alternativamente, pode herdar uma raça humanoide ou monstro.'
-            });
+        // Mostra a descrição do poder herdado dentro do fold
+        const info = $('vampiro-resquicios-info');
+        if (info) {
+            info.innerHTML = resquicios.map(p => `<b>${p.name}</b><br>${p.desc}`).join('<br><br>');
+            info.classList.toggle('hidden', !resquicios.length);
         }
 
-        // Exibe descrição do poder herdado dentro do fold
-        const resquiciosInfo = document.getElementById('vampiro-resquicios-info');
-        if (resquiciosInfo) {
-            const resquiciosPowers = dynamicPowers.filter(p => p.name.startsWith('Resquícios'));
-            if (resquiciosPowers.length > 0) {
-                resquiciosInfo.innerHTML = resquiciosPowers.map(p => `<b>${p.name}</b><br>${p.desc}`).join('<br><br>');
-                resquiciosInfo.classList.remove('hidden');
-            } else {
-                resquiciosInfo.innerHTML = '';
-                resquiciosInfo.classList.add('hidden');
-            }
-        }
-
-        document.getElementById('bonusMessage').innerHTML =
+        const resquiciosRace = $('vampiro-resquicios')?.checked && RACE_DATA[$('vampiro-race')?.value];
+        $('bonusMessage').innerHTML =
             'Carisma +1, +1 em dois atributos diferentes (exceto Constituição), Constituição −1' +
-            (resquiciosLabel ? `<br><b>Resquícios:</b> ${resquiciosLabel}` : '');
+            (resquiciosRace ? `<br><b>Resquícios:</b> ${resquiciosRace.name}` : '');
 
-        renderRacialPowers(race, dynamicPowers);
+        renderRacialPowers(race, [...bencaos, ...resquicios]);
         updateAll();
     }
 
     // ── FEÉRICO ────────────────────────────────────────────────
+    // Atributos e poderes vêm de RACE_DATA.feerico.calculateAttributes
+    // (atualizado pelo updater genérico de getRaceUpdater).
     function createFeericoUi(container) {
         if (typeof FEERICO_BENCAOS === 'undefined') return;
-        const entries = Object.entries(FEERICO_BENCAOS);
         container.innerHTML = `
         <details class="fold" style="margin-top:12px">
             <summary class="fold-summary">Bênção das Fadas <span class="fold-hint">Escolha 4</span></summary>
             <div class="checklist fold-body">
             <p style="margin:0 0 8px">Escolha quatro bênçãos. Você pode escolher outras dessas bênçãos no lugar de poderes de classe.</p>
-            ${entries.map(([key, b]) => `
-                <div class="bencao-item">
-                    <label class="check">
-                        <input type="checkbox" class="feerico-bencao" id="feerico-bencao-${key}" data-key="${key}">
-                        <span>${b.name}</span>
-                        <span class="bencao-desc-toggle" data-toggle="${key}" title="Ver descrição">?</span>
-                    </label>
-                    <div class="bencao-desc-body" id="desc-feerico-${key}">${b.desc}</div>
-                </div>`).join('')}
+            ${Object.entries(FEERICO_BENCAOS).map(([key, b]) => descCheckItemHtml({ cls: 'feerico-bencao', key, name: b.name, desc: b.desc, descPrefix: 'desc-feerico-', inputId: `feerico-bencao-${key}` })).join('')}
             </div>
         </details>`;
 
-        container.querySelectorAll('.bencao-desc-toggle').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const desc = document.getElementById('desc-feerico-' + btn.dataset.toggle);
-                if (desc) desc.classList.toggle('active');
-            });
-        });
-
+        bindDescToggles(container, 'desc-feerico-');
         container.querySelectorAll('.feerico-bencao').forEach(cb => {
             cb.addEventListener('change', () => {
-                const checked = container.querySelectorAll('.feerico-bencao:checked');
-                if (checked.length > 4) {
+                if (container.querySelectorAll('.feerico-bencao:checked').length > 4) {
                     cb.checked = false;
                     alert('Você só pode escolher 4 bênçãos!');
                 }
-                updateFeericoAttributes();
+                getRaceUpdater('feerico')();
             });
         });
-    }
-
-    function updateFeericoAttributes() {
-        const raceId = racaSelect.value;
-        if (raceId !== 'feerico') return;
-        const race = RACE_DATA[raceId];
-        if (!race?.calculateAttributes) return;
-
-        const { baseAttributes, isChoice, choiceCount, maxChoicePerAttribute, selectedPowers } = race.calculateAttributes();
-
-        // applyRaceAttributes já preserva os +1 livres por cima dos bônus das bênçãos
-        applyRaceAttributes(baseAttributes, isChoice, choiceCount, [], maxChoicePerAttribute);
-
-        renderRacialPowers(race, selectedPowers);
-        updateAll();
     }
 
     // ── QAREEN UBANERI (Dragão Brasil) ─────────────────────────
@@ -1233,60 +989,48 @@ document.addEventListener('DOMContentLoaded', () => {
                 </label>
                 <select id="qareen-ubaneri-linhagem">
                     <option value="">Selecione a linhagem</option>
-                    ${Object.entries(QAREEN_UBANERI_LINHAGENS).map(([key, l]) =>
-            `<option value="${key}">${l.name}</option>`
-        ).join('')}
+                    ${Object.entries(QAREEN_UBANERI_LINHAGENS).map(([key, l]) => `<option value="${key}">${l.name}</option>`).join('')}
                 </select>
             </div>`;
-        container.querySelector('#qareen-ubaneri-linhagem')
-            .addEventListener('change', renderQareenUbaneriPowers);
+        container.querySelector('#qareen-ubaneri-linhagem').addEventListener('change', renderQareenUbaneriPowers);
     }
 
     function renderQareenUbaneriPowers() {
         if (racaSelect.value !== 'qareenUbaneri') return;
         const race = RACE_DATA.qareenUbaneri;
-        if (!race) return;
-
-        const key = document.getElementById('qareen-ubaneri-linhagem')?.value || '';
-        const linhagem = window.QAREEN_UBANERI_LINHAGENS?.[key];
+        const linhagem = window.QAREEN_UBANERI_LINHAGENS?.[$('qareen-ubaneri-linhagem')?.value || ''];
         const dynamicPowers = linhagem ? [{
             name: `Linhagem Kipane (${linhagem.name})`,
             desc: `${window.QAREEN_UBANERI_INTRO || ''} ${linhagem.desc}`.trim()
         }] : [];
 
-        document.getElementById('bonusMessage').innerHTML =
+        $('bonusMessage').innerHTML =
             'Sabedoria +1, +1 em dois atributos' +
             (linhagem ? `<br><b>Linhagem:</b> ${linhagem.name}` : '');
         renderRacialPowers(race, dynamicPowers);
         updateAll();
     }
 
-    // Chamada pelo handleRaceChange ao selecionar a raça: aplica os atributos
-    // (uma única vez) e desenha os poderes.
-    function updateQareenUbaneriAttributes() {
-        if (racaSelect.value !== 'qareenUbaneri') return;
-        const race = RACE_DATA.qareenUbaneri;
-        if (!race) return;
-        applyRaceAttributes(race.attributes, race.isChoice, race.choiceCount, race.lockedChoiceAttributes, race.maxChoicePerAttribute);
-        renderQareenUbaneriPowers();
-        updateAll();
-    }
-
     // Vincula createCustomUi após definição (script.js carrega depois de racas_dragaobrasil.js)
-    if (RACE_DATA.vampiro) RACE_DATA.vampiro.createCustomUi = createVampiroUi;
-    if (RACE_DATA.feerico) RACE_DATA.feerico.createCustomUi = createFeericoUi;
-    if (RACE_DATA.licantropo) RACE_DATA.licantropo.createCustomUi = createLicantropoUi;
-    if (RACE_DATA.qareenUbaneri) RACE_DATA.qareenUbaneri.createCustomUi = createQareenUbaneriUi;
-    if (RACE_DATA.lobisomem) RACE_DATA.lobisomem.createCustomUi = createLobisomemUi;
+    const CUSTOM_UIS = {
+        vampiro: createVampiroUi,
+        feerico: createFeericoUi,
+        licantropo: (c) => createLicantropiaRaceUi(c, 'licantropo'),
+        lobisomem: (c) => createLicantropiaRaceUi(c, 'lobisomem'),
+        qareenUbaneri: createQareenUbaneriUi
+    };
+    Object.entries(CUSTOM_UIS).forEach(([id, fn]) => { if (RACE_DATA[id]) RACE_DATA[id].createCustomUi = fn; });
 
-    // ── UPDATE FUNÇÕES ─────────────────────────────────────────
-    // Raças cujo racas.js define calculateAttributes() seguem o mesmo fluxo:
-    // calcula → aplica atributos → renderiza poderes → atualiza a tela.
+    // ── ATUALIZADORES POR RAÇA ─────────────────────────────────
+    // Cada raça com escolhas próprias tem uma função "updateXAttributes" que
+    // aplica atributos, desenha os poderes e atualiza a tela. As raças com
+    // calculateAttributes() em racas.js usam o fluxo genérico abaixo; as demais
+    // estão em SPECIAL_UPDATERS. Todas ficam expostas em window com o nome
+    // antigo (racas.js as chama nos seus próprios eventos).
     function makeCalcUpdater(raceKey) {
         return function () {
             if (racaSelect.value !== raceKey) return;
             const race = RACE_DATA[raceKey];
-            if (!race?.calculateAttributes) return;
             const r = race.calculateAttributes() || {};
             applyRaceAttributes(
                 r.baseAttributes || {},
@@ -1300,15 +1044,40 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    const updateGolemAttributes = makeCalcUpdater('golem');
-    const updateAberrantAttributes = makeCalcUpdater('aberrant');
-    // Kobold: antes os atributos (Des +2, For −1) nunca eram aplicados e os
-    // talentos escolhidos não iam para a lista de poderes/ficha.
-    const updateKoboldAttributes = makeCalcUpdater('kobold');
-    const updateMoreauAttributes = makeCalcUpdater('moreau');
-    const updateDuendeAttributes = makeCalcUpdater('duende');
-    const updateOsteonAttributes = makeCalcUpdater('osteon');
-    const updateYidishanAttributes = makeCalcUpdater('yidishan');
+    // Raças sem calculateAttributes: aplica os atributos fixos e, depois,
+    // a função que desenha os poderes.
+    function makeStaticUpdater(raceKey, render) {
+        return function () {
+            if (racaSelect.value !== raceKey) return;
+            const race = RACE_DATA[raceKey];
+            if (!race) return;
+            applyRaceDefaults(race);
+            render(race);
+            updateAll();
+        };
+    }
+
+    const SPECIAL_UPDATERS = {
+        aggelus: updateSuragelAttributes,
+        sulfure: updateSuragelAttributes,
+        vampiro: updateVampiroAttributes,
+        licantropo: () => updateLicantropiaRace('licantropo'),
+        lobisomem: () => updateLicantropiaRace('lobisomem'),
+        kallyanach: makeStaticUpdater('kallyanach', race => renderRacialPowers(race, race.getSelectedPowers())),
+        qareenUbaneri: makeStaticUpdater('qareenUbaneri', renderQareenUbaneriPowers)
+    };
+    const _calcUpdaters = {};
+
+    function getRaceUpdater(raceId) {
+        if (SPECIAL_UPDATERS[raceId]) return SPECIAL_UPDATERS[raceId];
+        if (typeof RACE_DATA[raceId]?.calculateAttributes !== 'function') return null;
+        return _calcUpdaters[raceId] || (_calcUpdaters[raceId] = makeCalcUpdater(raceId));
+    }
+
+    Object.keys(RACE_DATA).forEach(id => {
+        const fn = getRaceUpdater(id);
+        if (fn) window[`update${id.charAt(0).toUpperCase() + id.slice(1)}Attributes`] = fn;
+    });
 
     // ── LICANTROPIA: poderes dinâmicos (usado pela raça Licantropo e pela maldição em outras raças) ──
     function buildLicantropiaDynamicPowers(tipo, controlar, forma, opts = {}) {
@@ -1358,24 +1127,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── LICANTROPIA: maldição contraída por humanoides e humanos ─────────
     // A licantropia está disponível quando qualquer fonte que a contenha está marcada
     // (Dragão Brasil ou Bestiário de Arton).
-    function isDragaoBrasilFilterActive() {
-        return !!document.getElementById('dragaobrasilCheckbox')?.checked;
-    }
-
-    function isBestiarioFilterActive() {
-        return !!document.getElementById('bestiarioCheckbox')?.checked;
-    }
-
-    function isLicantropiaSourceActive() {
-        return isDragaoBrasilFilterActive() || isBestiarioFilterActive();
-    }
+    const filterOn = id => !!$(id)?.checked;
+    const isLicantropiaSourceActive = () => filterOn('dragaobrasilCheckbox') || filterOn('bestiarioCheckbox');
 
     // O Bestiário só traz o lobisomem (lobo); os demais tipos vêm do Dragão Brasil.
     // Se o Dragão Brasil estiver ativo, todos os tipos ficam disponíveis.
     function getAvailableLicantropoTipos() {
         if (!window.LICANTROPO_TIPOS) return {};
-        if (isDragaoBrasilFilterActive()) return LICANTROPO_TIPOS;
-        if (isBestiarioFilterActive() && LICANTROPO_TIPOS.lobo) {
+        if (!filterOn('dragaobrasilCheckbox') && filterOn('bestiarioCheckbox') && LICANTROPO_TIPOS.lobo) {
             return { lobo: LICANTROPO_TIPOS.lobo };
         }
         return LICANTROPO_TIPOS;
@@ -1388,14 +1147,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (raceId === 'licantropo' || raceId === 'lobisomem') return false;
         const r = RACE_DATA[raceId];
         if (!r || !window.LICANTROPO_TIPOS || !RACE_DATA.licantropo) return false;
-        const EXCECOES_LICANTROPIA = ['humano', 'feerico'];
-        return r.raca === 'Humanoide' || EXCECOES_LICANTROPIA.includes(raceId);
+        return r.raca === 'Humanoide' || ['humano', 'feerico'].includes(raceId);
     }
 
     // Sincroniza as opções do seletor de tipo da maldição com as fontes ativas.
     // Ex.: só Bestiário marcado → apenas "Lobo".
     function refreshLicantropiaTipoOptions() {
-        const sel = document.getElementById('licantropia-tipo');
+        const sel = $('licantropia-tipo');
         if (!sel) return;
         const tipos = getAvailableLicantropoTipos();
         const keys = Object.keys(tipos);
@@ -1403,61 +1161,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const current = sel.value;
         sel.innerHTML = keys.map(key => `<option value="${key}">${tipos[key].nome}</option>`).join('');
-
-        const next = tipos[current] ? current : keys[0];
-        const changed = next !== current;
-        sel.value = next;
-
-        if (changed) refreshRacialPowers();
+        sel.value = tipos[current] ? current : keys[0];
+        if (sel.value !== current) refreshRacialPowers();
     }
 
     function updateLicantropiaOverlay() {
-        const licContainer = document.getElementById('licantropia-container');
+        const licContainer = $('licantropia-container');
         if (!licContainer) return;
-        const raceId = racaSelect.value;
-        const canContract = canContractLicantropia(raceId);
 
-        if (canContract) {
-            if (!document.getElementById('licantropia-overlay')) {
-                appendLicantropiaOverlay(licContainer);
-            } else {
-                refreshLicantropiaTipoOptions();
-            }
-        } else {
-            if (licContainer.innerHTML !== '') {
-                const ativa = document.getElementById('licantropia-ativa');
-                const wasActive = !!ativa?.checked;
-                licContainer.innerHTML = '';
-                const curseList = document.getElementById('licantropia-powers-list');
-                if (curseList) curseList.innerHTML = '';
-                if (wasActive) refreshRacialPowers();
-            }
+        if (canContractLicantropia(racaSelect.value)) {
+            if (!$('licantropia-overlay')) appendLicantropiaOverlay(licContainer);
+            else refreshLicantropiaTipoOptions();
+        } else if (licContainer.innerHTML !== '') {
+            const wasActive = !!$('licantropia-ativa')?.checked;
+            licContainer.innerHTML = '';
+            $('licantropia-powers-list').innerHTML = '';
+            if (wasActive) refreshRacialPowers();
         }
     }
 
-    // Lê a seleção da maldição (raça Licantropo ou maldição em outra raça)
+    // Lê a seleção da maldição (raça Licantropo/Lobisomem ou maldição em outra raça)
     function getLicantropiaSelection() {
+        if (!window.LICANTROPO_TIPOS) return null;
         const raceId = racaSelect.value;
         let prefix;
-        if (raceId === 'licantropo') prefix = 'licantropo';
-        else if (raceId === 'lobisomem') prefix = 'lobisomem';
-        else if (canContractLicantropia(raceId) && document.getElementById('licantropia-ativa')?.checked) prefix = 'licantropia';
+        if (raceId === 'licantropo' || raceId === 'lobisomem') prefix = raceId;
+        else if (canContractLicantropia(raceId) && $('licantropia-ativa')?.checked) prefix = 'licantropia';
         else return null;
 
-        const tipoKey = raceId === 'lobisomem'
-            ? 'lobo'
-            : (document.getElementById(`${prefix}-tipo`)?.value || 'lobo');
+        const tipoKey = raceId === 'lobisomem' ? 'lobo' : ($(`${prefix}-tipo`)?.value || 'lobo');
         const tipo = LICANTROPO_TIPOS[tipoKey];
         if (!tipo) return null;
-        const controlar = document.getElementById(`${prefix}-controlar`)?.checked || false;
-        const forma = controlar ? (document.getElementById(`${prefix}-forma`)?.value || 'hibrida') : 'hibrida';
+        const controlar = $(`${prefix}-controlar`)?.checked || false;
+        const forma = controlar ? ($(`${prefix}-forma`)?.value || 'hibrida') : 'hibrida';
         return { tipoKey, tipo, controlar, forma };
     }
 
     function getLicantropiaCursePowers() {
         if (racaSelect.value === 'licantropo') return [];
         if (!canContractLicantropia(racaSelect.value)) return [];
-        if (!document.getElementById('licantropia-ativa')?.checked) return [];
         const sel = getLicantropiaSelection();
         if (!sel) return [];
 
@@ -1471,6 +1213,47 @@ document.addEventListener('DOMContentLoaded', () => {
     function refreshRacialPowers() {
         renderRacialPowers(_lastRacialRender.race, _lastRacialRender.dynamicPowers);
         updateAll();
+    }
+
+    // Controles comuns (tipo, Controlar Licantropia, forma) para a raça
+    // Licantropo, o Lobisomem e a maldição. Os ids seguem o padrão
+    // `${prefix}-tipo`, `${prefix}-controlar` e `${prefix}-forma`.
+    function licantropiaControlsHtml(prefix, { tipos, feraLabel = 'fera' }) {
+        const titulo = txt => `<span class="section-title" style="font-size:18px">${txt}</span>`;
+        return `
+                ${tipos ? `
+                <label for="${prefix}-tipo" class="field-label">${titulo('Tipo de Licantropo')}</label>
+                <select id="${prefix}-tipo">
+                    ${Object.entries(tipos).map(([key, t]) => `<option value="${key}">${t.nome}</option>`).join('')}
+                </select>` : ''}
+                <div class="checklist" style="margin-top:12px">
+                    <label class="check">
+                        <input type="checkbox" id="${prefix}-controlar">
+                        <span>Possui o poder Controlar Licantropia</span>
+                    </label>
+                </div>
+                <div style="margin-top:12px">
+                    <label for="${prefix}-forma" class="field-label">${titulo('Forma de Transformação')}</label>
+                    <select id="${prefix}-forma">
+                        <option value="hibrida">Forma híbrida</option>
+                        <option value="fera" disabled>Forma de ${feraLabel} (requer Controlar Licantropia)</option>
+                    </select>
+                </div>`;
+    }
+
+    // "Forma de fera" só fica disponível com Controlar Licantropia
+    function bindLicantropiaControls(root, prefix, feraLabel, onChange) {
+        const controlar = root.querySelector(`#${prefix}-controlar`);
+        const forma = root.querySelector(`#${prefix}-forma`);
+        root.querySelector(`#${prefix}-tipo`)?.addEventListener('change', onChange);
+        forma.addEventListener('change', onChange);
+        controlar.addEventListener('change', () => {
+            const fera = forma.querySelector('option[value="fera"]');
+            fera.disabled = !controlar.checked;
+            fera.textContent = `Forma de ${feraLabel}` + (controlar.checked ? '' : ' (requer Controlar Licantropia)');
+            if (!controlar.checked) forma.value = 'hibrida';
+            onChange();
+        });
     }
 
     function appendLicantropiaOverlay(container) {
@@ -1493,226 +1276,71 @@ document.addEventListener('DOMContentLoaded', () => {
                     </label>
                 </div>
                 <div id="licantropia-opcoes" class="hidden" style="margin-top:12px">
-                    <label for="licantropia-tipo" class="field-label">
-                        <span class="section-title" style="font-size:18px">Tipo de Licantropo</span>
-                    </label>
-                    <select id="licantropia-tipo">
-                        ${Object.entries(getAvailableLicantropoTipos()).map(([key, t]) => `<option value="${key}">${t.nome}</option>`).join('')}
-                    </select>
-
-                    <div class="checklist" style="margin-top:12px">
-                        <label class="check">
-                            <input type="checkbox" id="licantropia-controlar">
-                            <span>Possui o poder Controlar Licantropia</span>
-                        </label>
-                    </div>
-
-                    <div style="margin-top:12px">
-                        <label for="licantropia-forma" class="field-label">
-                            <span class="section-title" style="font-size:18px">Forma de Transformação</span>
-                        </label>
-                        <select id="licantropia-forma">
-                            <option value="hibrida">Forma híbrida</option>
-                            <option value="fera" disabled>Forma de fera (requer Controlar Licantropia)</option>
-                        </select>
-                    </div>
+                    ${licantropiaControlsHtml('licantropia', { tipos: getAvailableLicantropoTipos() })}
                 </div>
             </div>
         </details>`;
         container.appendChild(wrap);
 
         const ativa = wrap.querySelector('#licantropia-ativa');
-        const opcoes = wrap.querySelector('#licantropia-opcoes');
-        const controlar = wrap.querySelector('#licantropia-controlar');
-        const forma = wrap.querySelector('#licantropia-forma');
-
         ativa.addEventListener('change', () => {
-            opcoes.classList.toggle('hidden', !ativa.checked);
+            wrap.querySelector('#licantropia-opcoes').classList.toggle('hidden', !ativa.checked);
             refreshRacialPowers();
         });
-
-        wrap.querySelector('#licantropia-tipo').addEventListener('change', refreshRacialPowers);
-
-        controlar.addEventListener('change', () => {
-            const feraOption = forma.querySelector('option[value="fera"]');
-            feraOption.disabled = !controlar.checked;
-            feraOption.textContent = controlar.checked
-                ? 'Forma de fera'
-                : 'Forma de fera (requer Controlar Licantropia)';
-            if (!controlar.checked) forma.value = 'hibrida';
-            refreshRacialPowers();
-        });
-
-        forma.addEventListener('change', refreshRacialPowers);
+        bindLicantropiaControls(wrap, 'licantropia', 'fera', refreshRacialPowers);
     }
 
-    // ── LICANTROPO ─────────────────────────────────────────────
-    function createLicantropoUi(container) {
-        if (!window.LICANTROPO_TIPOS) return;
-
-        container.innerHTML = `
-            <div class="fold-body" style="margin-top:12px">
-                <label for="licantropo-tipo" class="field-label">
-                    <span class="section-title" style="font-size:18px">Tipo de Licantropo</span>
-                </label>
-                <select id="licantropo-tipo">
-                    ${Object.entries(LICANTROPO_TIPOS).map(([key, tipo]) =>
-            `<option value="${key}">${tipo.nome}</option>`
-        ).join('')}
-                </select>
-
-                <div class="checklist" style="margin-top:12px">
-                    <label class="check">
-                        <input type="checkbox" id="licantropo-controlar">
-                        <span>Possui o poder Controlar Licantropia</span>
-                    </label>
-                </div>
-
-                <div style="margin-top:12px">
-                    <label for="licantropo-forma" class="field-label">
-                        <span class="section-title" style="font-size:18px">Forma de Transformação</span>
-                    </label>
-                    <select id="licantropo-forma">
-                        <option value="hibrida">Forma híbrida</option>
-                        <option value="fera" disabled>Forma de fera (requer Controlar Licantropia)</option>
-                    </select>
-                </div>
-
-                <p style="margin-top:10px;font-size:13px;color:var(--text-secondary)">
-                    Sem Controlar Licantropia, a transformação involuntária assume a forma híbrida
-                    e as ações do personagem ficam sob controle do mestre.
-                </p>
-            </div>`;
-
-        container.querySelector('#licantropo-tipo')
-            .addEventListener('change', updateLicantropoAttributes);
-
-        container.querySelector('#licantropo-controlar')
-            .addEventListener('change', () => {
-                const controlar = document.getElementById('licantropo-controlar').checked;
-                const forma = document.getElementById('licantropo-forma');
-                const feraOption = forma.querySelector('option[value="fera"]');
-
-                feraOption.disabled = !controlar;
-                feraOption.textContent = controlar
-                    ? 'Forma de fera'
-                    : 'Forma de fera (requer Controlar Licantropia)';
-
-                if (!controlar) forma.value = 'hibrida';
-
-                updateLicantropoAttributes();
-            });
-
-        container.querySelector('#licantropo-forma')
-            .addEventListener('change', updateLicantropoAttributes);
-    }
-
-    function updateLicantropoAttributes() {
-        if (racaSelect.value !== 'licantropo') return;
-
-        const race = RACE_DATA.licantropo;
-        const tipoKey = document.getElementById('licantropo-tipo')?.value || 'lobo';
-        const tipo = LICANTROPO_TIPOS[tipoKey];
-        const controlar = document.getElementById('licantropo-controlar')?.checked || false;
-        const forma = controlar
-            ? (document.getElementById('licantropo-forma')?.value || 'hibrida')
-            : 'hibrida';
-
-        if (!race || !tipo) return;
-
-        applyRaceAttributes(race.attributes, false, 0);
-
-        const dynamicPowers = buildLicantropiaDynamicPowers(tipo, controlar, forma);
-
-        document.getElementById('bonusMessage').innerHTML =
-            'Sem modificadores de atributos próprios' +
-            `<br><b>Tipo:</b> ${tipo.nome}` +
-            `<br><b>Forma:</b> ${forma === 'hibrida' ? 'Híbrida' : 'Fera'}` +
-            (controlar ? '<br><b>Poder:</b> Controlar Licantropia' : '');
-        renderRacialPowers(race, dynamicPowers);
-        updateAll();
-    }
-
-    // ── LOBISOMEM (Bestiário) ──────────────────────────────────
-    function createLobisomemUi(container) {
-        if (!window.LICANTROPO_TIPOS?.lobo) return;
-        container.innerHTML = `
-            <div class="fold-body" style="margin-top:12px">
-                <p style="margin:0 0 8px;font-size:13px;color:var(--text-secondary)">
+    // ── LICANTROPO e LOBISOMEM (raças) ─────────────────────────
+    const LICANTROPIA_RACES = {
+        licantropo: {
+            feraLabel: 'fera',
+            tipos: () => LICANTROPO_TIPOS,
+            intro: '',
+            opts: {},
+            bonus: (sel) => `<br><b>Forma:</b> ${sel.forma === 'hibrida' ? 'Híbrida' : 'Fera'}` +
+                (sel.controlar ? '<br><b>Poder:</b> Controlar Licantropia' : '')
+        },
+        lobisomem: {
+            feraLabel: 'lobo',
+            tipos: () => null, // sempre lobo
+            intro: `<p style="margin:0 0 8px;font-size:13px;color:var(--text-secondary)">
                     <b>Tipo:</b> Lobo (Bestiário). A transformação involuntária assume sempre a
                     <b>forma híbrida</b>; morto ou inconsciente, o lobisomem reverte à forma humanoide.
-                </p>
-                <div class="checklist">
-                    <label class="check">
-                        <input type="checkbox" id="lobisomem-controlar">
-                        <span>Possui o poder Controlar Licantropia</span>
-                    </label>
-                </div>
-                <div style="margin-top:12px">
-                    <label for="lobisomem-forma" class="field-label">
-                        <span class="section-title" style="font-size:18px">Forma de Transformação</span>
-                    </label>
-                    <select id="lobisomem-forma">
-                        <option value="hibrida">Forma híbrida</option>
-                        <option value="fera" disabled>Forma de lobo (requer Controlar Licantropia)</option>
-                    </select>
-                </div>
+                </p>`,
+            opts: () => ({ baseRace: RACE_DATA.lobisomem, feraLabel: 'Lobo' }),
+            bonus: (sel) => `<br><b>Forma:</b> ${sel.forma === 'hibrida' ? 'Híbrida' : 'de Lobo'}` +
+                (sel.controlar ? '<br><b>Poder:</b> Controlar Licantropia' : '<br><b>Transformação:</b> involuntária (forma híbrida)')
+        }
+    };
+
+    function createLicantropiaRaceUi(container, raceId) {
+        const cfg = LICANTROPIA_RACES[raceId];
+        if (!window.LICANTROPO_TIPOS || (raceId === 'lobisomem' && !LICANTROPO_TIPOS.lobo)) return;
+        container.innerHTML = `
+            <div class="fold-body" style="margin-top:12px">
+                ${cfg.intro}
+                ${licantropiaControlsHtml(raceId, { tipos: cfg.tipos(), feraLabel: cfg.feraLabel })}
                 <p style="margin-top:10px;font-size:13px;color:var(--text-secondary)">
                     Sem Controlar Licantropia, a transformação involuntária assume a forma híbrida
                     e as ações do personagem ficam sob controle do mestre.
                 </p>
             </div>`;
-
-        container.querySelector('#lobisomem-controlar')
-            .addEventListener('change', () => {
-                const controlar = document.getElementById('lobisomem-controlar').checked;
-                const forma = document.getElementById('lobisomem-forma');
-                const feraOption = forma.querySelector('option[value="fera"]');
-                feraOption.disabled = !controlar;
-                feraOption.textContent = controlar
-                    ? 'Forma de lobo'
-                    : 'Forma de lobo (requer Controlar Licantropia)';
-                if (!controlar) forma.value = 'hibrida';
-                updateLobisomemAttributes();
-            });
-
-        container.querySelector('#lobisomem-forma')
-            .addEventListener('change', updateLobisomemAttributes);
+        bindLicantropiaControls(container, raceId, cfg.feraLabel, () => updateLicantropiaRace(raceId));
     }
 
-    function updateLobisomemAttributes() {
-        if (racaSelect.value !== 'lobisomem') return;
-        const race = RACE_DATA.lobisomem;
-        const tipo = window.LICANTROPO_TIPOS?.lobo;
-        if (!race || !tipo) return;
-
-        const controlar = document.getElementById('lobisomem-controlar')?.checked || false;
-        const forma = controlar
-            ? (document.getElementById('lobisomem-forma')?.value || 'hibrida')
-            : 'hibrida';
+    function updateLicantropiaRace(raceId) {
+        if (racaSelect.value !== raceId) return;
+        const race = RACE_DATA[raceId];
+        const sel = getLicantropiaSelection();
+        if (!race || !sel) return;
+        const cfg = LICANTROPIA_RACES[raceId];
 
         applyRaceAttributes(race.attributes, false, 0);
-
-        const dynamicPowers = buildLicantropiaDynamicPowers(tipo, controlar, forma, {
-            baseRace: race,
-            feraLabel: 'Lobo'
-        });
-
-        document.getElementById('bonusMessage').innerHTML =
+        const opts = typeof cfg.opts === 'function' ? cfg.opts() : cfg.opts;
+        $('bonusMessage').innerHTML =
             'Sem modificadores de atributos próprios' +
-            `<br><b>Tipo:</b> ${tipo.nome}` +
-            `<br><b>Forma:</b> ${forma === 'hibrida' ? 'Híbrida' : 'de Lobo'}` +
-            (controlar ? '<br><b>Poder:</b> Controlar Licantropia' : '<br><b>Transformação:</b> involuntária (forma híbrida)');
-        renderRacialPowers(race, dynamicPowers);
-        updateAll();
-    }
-
-
-    function updateKallyanachAttributes() {
-        if (racaSelect.value !== 'kallyanach') return;
-        const race = RACE_DATA.kallyanach;
-        applyRaceAttributes(race.attributes, race.isChoice, race.choiceCount, race.lockedChoiceAttributes, race.maxChoicePerAttribute);
-        renderRacialPowers(race, race.getSelectedPowers());
+            `<br><b>Tipo:</b> ${sel.tipo.nome}` + cfg.bonus(sel);
+        renderRacialPowers(race, buildLicantropiaDynamicPowers(sel.tipo, sel.controlar, sel.forma, opts));
         updateAll();
     }
 
@@ -1728,75 +1356,53 @@ document.addEventListener('DOMContentLoaded', () => {
     function smartReset() {
         if (!confirm("Deseja resetar todos os campos?")) return;
 
-        // 1. Desmarcar todos os checkboxes de raças adicionais
-        document.querySelectorAll('#race-specific-options input[type="checkbox"], #licantropia-container input[type="checkbox"]').forEach(cb => {
-            cb.checked = false;
-        });
-
-        // 2. Resetar todos os selects de raças adicionais
-        document.querySelectorAll('#race-specific-options select, #licantropia-container select').forEach(sel => {
-            sel.selectedIndex = 0;
-        });
-
-        // 3. Voltar raça para "outros" (e tirar da lista raças fora dos filtros)
+        // Volta para "Outros" (limpa as opções da raça e os bônus raciais)
+        // e tira da lista as raças fora dos filtros
         populateRaceSelect('outros');
         handleRaceChange();
 
-        // 4. Zerar distribuição de pontos
         ATTRIBUTES.forEach(attr => {
-            document.getElementById(attr).value = 0;
-            document.getElementById(`${attr}_racial`).value = 0;
-            document.getElementById(`${attr}_outros`).value = 0;
+            $(attr).value = 0;
+            $(`${attr}_outros`).value = 0;
         });
-
-        // 5. Resetar pontos para o padrão
         basePoints = 10;
-        togglePontos.checked = false;
-        pontosInput.classList.add('hidden');
-        salvarPontosBtn.classList.add('hidden');
-
-        // 6. Limpar estado salvo e atualizar
-        localStorage.removeItem('t20_calc_state');
+        setPontosEditor(false);
         updateAll();
     }
 
-    // ── DRAG ──────────────────────────────────────────────────
+    // ── DRAG (caixa de configurações) ─────────────────────────
+    // Usa transform para não brigar com a centralização do modal.
     function makeDraggable(el) {
-        let dragging = false, ox, oy;
+        let dragging = false, sx = 0, sy = 0, dx = 0, dy = 0;
         el.addEventListener('mousedown', e => {
-            if (['INPUT', 'SELECT', 'BUTTON', 'LABEL', 'SPAN'].includes(e.target.tagName)) return;
-            dragging = true; ox = e.clientX - el.offsetLeft; oy = e.clientY - el.offsetTop; el.style.cursor = 'grabbing';
+            if (e.target.closest('input, select, button, label, span, a')) return;
+            dragging = true; sx = e.clientX - dx; sy = e.clientY - dy; el.style.cursor = 'grabbing';
         });
-        document.addEventListener('mousemove', e => { if (dragging) { el.style.left = `${e.clientX - ox}px`; el.style.top = `${e.clientY - oy}px`; } });
-        document.addEventListener('mouseup', () => { dragging = false; el.style.cursor = 'move'; });
+        document.addEventListener('mousemove', e => {
+            if (!dragging) return;
+            dx = e.clientX - sx; dy = e.clientY - sy;
+            el.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+        document.addEventListener('mouseup', () => { if (dragging) { dragging = false; el.style.cursor = 'move'; } });
     }
+
+    // ── SALVAR / CARREGAR ─────────────────────────────────────
+    const CUSTOM_CONTROLS = '#race-specific-options input, #race-specific-options select, #licantropia-container input, #licantropia-container select';
+    const attrValues = (suffix = '') => Object.fromEntries(ATTRIBUTES.map(a => [a, $(a + suffix).value]));
 
     function saveState() {
         const state = {
             racaId: racaSelect.value,
-            basePoints: basePoints,
-            // Salva quais filtros de livros estão ativos
-            filtrosLivros: Array.from(document.querySelectorAll('.race-filter')).map(cb => ({
-                id: cb.id,
-                checked: cb.checked
-            })),
-            baseAttributes: ATTRIBUTES.reduce((acc, attr) => {
-                acc[attr] = document.getElementById(attr).value;
-                return acc;
-            }, {}),
-            outrosAttributes: ATTRIBUTES.reduce((acc, attr) => {
-                acc[attr] = document.getElementById(`${attr}_outros`).value;
-                return acc;
-            }, {}),
-            customChoices: Array.from(document.querySelectorAll('#race-specific-options input, #race-specific-options select, #licantropia-container input, #licantropia-container select')).map(el => ({
+            basePoints,
+            filtrosLivros: Array.from(document.querySelectorAll('.race-filter')).map(cb => ({ id: cb.id, checked: cb.checked })),
+            baseAttributes: attrValues(),
+            outrosAttributes: attrValues('_outros'),
+            customChoices: Array.from(document.querySelectorAll(CUSTOM_CONTROLS)).map(el => ({
                 id: el.id,
                 value: el.type === 'checkbox' ? el.checked : el.value
             })),
-            racialChoices: ATTRIBUTES.reduce((acc, attr) => {
-                acc[attr] = document.getElementById(`${attr}_racial`).value;
-                return acc;
-            }, {}),
-            configColOutros: document.getElementById('toggleOutrosInput').checked
+            racialChoices: attrValues('_racial'),
+            configColOutros: toggleOutros.checked
         };
         localStorage.setItem('t20_calc_state', JSON.stringify(state));
     }
@@ -1807,82 +1413,66 @@ document.addEventListener('DOMContentLoaded', () => {
         try { state = JSON.parse(localStorage.getItem('t20_calc_state') || 'null'); } catch (e) { state = null; }
         if (!state || typeof state !== 'object') return false;
 
-        // 1. Restaura os filtros de livros
-        (state.filtrosLivros || []).forEach(f => {
-            const cb = document.getElementById(f.id);
-            if (cb) cb.checked = f.checked;
-        });
+        // 1. Filtros de livros
+        (state.filtrosLivros || []).forEach(f => { const cb = $(f.id); if (cb) cb.checked = f.checked; });
 
         // 2. Monta a lista mantendo a raça salva (mesmo fora dos filtros) e a seleciona
         populateRaceSelect(state.racaId);
         handleRaceChange();
 
-        // 3. Configuração da coluna "Outros"
-        if (state.configColOutros) {
-            const toggle = document.getElementById('toggleOutrosInput');
-            toggle.checked = true;
-            document.querySelectorAll('.outros-col').forEach(col => { col.style.display = 'table-cell'; });
-        }
-
-        // 4. Restaura Pontos e Atributos
+        // 3. Coluna "Outros", pontos e atributos
+        if (state.configColOutros) setOutrosVisible(true);
         if (Number.isFinite(state.basePoints)) basePoints = state.basePoints;
         ATTRIBUTES.forEach(attr => {
-            document.getElementById(attr).value = state.baseAttributes?.[attr] || 0;
-            document.getElementById(`${attr}_outros`).value = state.outrosAttributes?.[attr] || 0;
+            $(attr).value = state.baseAttributes?.[attr] || 0;
+            $(`${attr}_outros`).value = state.outrosAttributes?.[attr] || 0;
+        });
+
+        // 4. Escolhas da raça (cada "change" monta o próximo nível da interface,
+        //    por isso a ordem salva é respeitada)
+        (state.customChoices || []).forEach(choice => {
+            const el = $(choice.id);
+            if (!el) return;
+            if (el.type === 'checkbox') el.checked = choice.value;
+            else el.value = choice.value;
+            el.dispatchEvent(new Event('change'));
+        });
+
+        // 5. Bônus raciais livres (como os +1 do Humano)
+        ATTRIBUTES.forEach(attr => {
+            const v = state.racialChoices?.[attr];
+            if (v) $(`${attr}_racial`).value = v;
         });
         updateAll();
-
-        // 5. Restaura UI específica da raça com um delay para o DOM carregar
-        setTimeout(() => {
-            (state.customChoices || []).forEach(choice => {
-                const el = document.getElementById(choice.id);
-                if (el) {
-                    if (el.type === 'checkbox') el.checked = choice.value;
-                    else el.value = choice.value;
-                    el.dispatchEvent(new Event('change'));
-                }
-            });
-
-            // Restaura bônus raciais editáveis (como Humano)
-            ATTRIBUTES.forEach(attr => {
-                const input = document.getElementById(`${attr}_racial`);
-                if (input && state.racialChoices?.[attr]) {
-                    input.value = state.racialChoices[attr];
-                }
-            });
-            updateAll();
-        }, 150);
         return true;
     }
 
     // ── EXPORT PARA FICHA ────────────────────────────────────
+    // Tamanho final: o da raça, ou o escolhido no Golem/Duende, ou o da forma de fera.
+    const FERA_TAMANHO = { rato: 'Minúsculo', texugo: 'Pequeno' };
+    function getTamanhoAtual(race) {
+        let tamanho = $('golem-tamanho')?.value || $('duende-tamanho')?.value || race?.tamanho || 'Médio';
+        if (tamanho === 'Medio') tamanho = 'Médio'; // value dos selects de Golem/Duende vem sem acento
+        const licSel = getLicantropiaSelection(); // raça Licantropo ou maldição em outra raça
+        if (licSel && licSel.forma === 'fera') tamanho = FERA_TAMANHO[licSel.tipoKey] || 'Médio';
+        return tamanho;
+    }
+
     function enviarAtributosParaFicha() {
         const attrMap = { forca: 'FOR', destreza: 'DES', constituicao: 'CON', inteligencia: 'INT', sabedoria: 'SAB', carisma: 'CAR' };
         const atributos = {};
-        ATTRIBUTES.forEach(a => { const el = document.getElementById(`total_${a}`); atributos[attrMap[a]] = el ? el.textContent : '0'; });
+        ATTRIBUTES.forEach(a => { atributos[attrMap[a]] = $(`total_${a}`).textContent; });
 
-        const raceId = racaSelect.value;
-        const race = RACE_DATA[raceId];
+        const race = RACE_DATA[racaSelect.value];
         const racaNome = race?.name?.split('/')[0] || '';
-
-        let tamanho = race?.tamanho || 'Médio';
-        const gt = document.getElementById('golem-tamanho'); if (gt?.value) tamanho = gt.value;
-        const dt = document.getElementById('duende-tamanho'); if (dt?.value) tamanho = dt.value;
-        if (tamanho === 'Medio') tamanho = 'Médio'; // value dos selects de Golem/Duende vem sem acento
-        const licSel = getLicantropiaSelection(); // raça Licantropo ou maldição em outra raça
-        if (licSel && licSel.forma === 'fera') {
-            if (licSel.tipoKey === 'rato') tamanho = 'Minúsculo';
-            else if (licSel.tipoKey === 'texugo') tamanho = 'Pequeno';
-            else tamanho = 'Médio';
-        }
-
+        const tamanho = getTamanhoAtual(race);
         const poderesRaciais = _currentRacialPowers.map(p => ({ name: p.name, desc: p.desc || '' }));
 
-        let fichaData = JSON.parse(localStorage.getItem('t20SheetData') || '{}');
-        if (!fichaData.attrs) fichaData.attrs = {};
-        fichaData.attrs = { ...fichaData.attrs, ...atributos };
+        let fichaData;
+        try { fichaData = JSON.parse(localStorage.getItem('t20SheetData') || '{}') || {}; } catch (e) { fichaData = {}; }
+        fichaData.attrs = { ...(fichaData.attrs || {}), ...atributos };
         if (racaNome) fichaData.charRace = racaNome;
-        if (tamanho) fichaData.charSize = tamanho;
+        fichaData.charSize = tamanho;
 
         // Salva em racialPowers (campo dedicado da ficha)
         fichaData.racialPowers = poderesRaciais;
@@ -1892,8 +1482,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!fichaData.classAbilities) fichaData.classAbilities = [];
         if (poderesRaciais.length > 0) {
             const nomesPoderes = new Set(poderesRaciais.map(p => p.name));
-            fichaData.classAbilities = fichaData.classAbilities.filter(p => !nomesPoderes.has(p.name));
-            fichaData.classAbilities = [...poderesRaciais, ...fichaData.classAbilities];
+            fichaData.classAbilities = [...poderesRaciais, ...fichaData.classAbilities.filter(p => !nomesPoderes.has(p.name))];
         }
 
         // Magias raciais escolhidas na calculadora (Qareen, Sereia, Sílfide, etc.)
@@ -1901,88 +1490,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const magiasRaciais = mergeRaceSpellsIntoSheet(fichaData);
 
         localStorage.setItem('t20SheetData', JSON.stringify(fichaData));
-        alert(`Atributos${racaNome ? ` e raça "${racaNome}"` : ''}${tamanho ? ` (${tamanho})` : ''}${magiasRaciais ? `, ${magiasRaciais} magia(s)` : ''} enviados!\n\nA ficha será aberta em uma nova aba.`);
+        alert(`Atributos${racaNome ? ` e raça "${racaNome}"` : ''} (${tamanho})${magiasRaciais ? `, ${magiasRaciais} magia(s)` : ''} enviados!\n\nA ficha será aberta em uma nova aba.`);
         window.open('../ficha/', '_blank');
-    }
-
-    // ── EVENT LISTENERS ───────────────────────────────────────
-    document.getElementById('reset-button').addEventListener('click', smartReset);
-    document.getElementById('enviar-ficha-button').addEventListener('click', enviarAtributosParaFicha);
-    document.querySelectorAll('.race-filter').forEach(cb => cb.addEventListener('change', handleFilterChange));
-    racaSelect.addEventListener('change', handleRaceChange);
-
-    // ── EXPOR AO GLOBAL (necessário para racas.js chamar via event listeners) ──
-    window.updateAll = updateAll;
-    window.applyRaceAttributes = applyRaceAttributes;
-    window.renderRacialPowers = renderRacialPowers;
-    window.createSuragelUi = createSuragelUi;
-    window.updateGolemAttributes = updateGolemAttributes;
-    window.updateAberrantAttributes = updateAberrantAttributes;
-    window.updateKoboldAttributes = updateKoboldAttributes;
-    window.updateMoreauAttributes = updateMoreauAttributes;
-    window.updateDuendeAttributes = updateDuendeAttributes;
-    window.updateAggelusAttributes = updateAggelusAttributes;
-    window.updateSulfureAttributes = updateSulfureAttributes;
-    window.updateKallyanachAttributes = updateKallyanachAttributes;
-    window.updateOsteonAttributes = updateOsteonAttributes;
-    window.updateYidishanAttributes = updateYidishanAttributes;
-    window.updateVampiroAttributes = updateVampiroAttributes;
-    window.updateFeericoAttributes = updateFeericoAttributes;
-    window.updateLicantropoAttributes = updateLicantropoAttributes;
-    window.updateLobisomemAttributes = updateLobisomemAttributes;
-    window.updateQareenUbaneriAttributes = updateQareenUbaneriAttributes;
-
-    // ── INICIALIZAÇÃO ─────────────────────────────────────────
-    populateAttributeTable();
-    hideOutrosColumn();
-    populateRaceSelect('outros');
-
-    const params = new URLSearchParams(window.location.search);
-    const urlRaceId = params.get('raca');
-    if (urlRaceId && RACE_DATA[urlRaceId]) {
-        applyUrlRace(urlRaceId);
-        applyUrlAttributes(params);
-    } else if (!loadState()) {
-        handleRaceChange();
-    }
-
-    // ── URL: atributos já distribuídos (vindos da ficha) ─────
-    function applyUrlAttributes(params) {
-        const hasAttrs = ATTRIBUTES.some(attr => params.has(attr));
-        const hasPts = params.has('pts');
-        const hasOutros = ATTRIBUTES.some(attr => params.has(`outros_${attr}`));
-        if (!hasAttrs && !hasPts && !hasOutros) return;
-
-        const pts = parseInt(params.get('pts'), 10);
-        if (!isNaN(pts) && pts >= 0) basePoints = pts;
-
-        ATTRIBUTES.forEach(attr => {
-            const baseEl = document.getElementById(attr);
-            const raw = params.get(attr);
-            if (raw !== null && baseEl) {
-                let v = parseInt(raw, 10);
-                if (isNaN(v)) v = 0;
-                baseEl.value = String(Math.max(-1, Math.min(4, v)));
-            }
-
-            const outroEl = document.getElementById(`${attr}_outros`);
-            const rawOutro = params.get(`outros_${attr}`);
-            if (rawOutro !== null && outroEl) {
-                let o = parseInt(rawOutro, 10);
-                if (isNaN(o)) o = 0;
-                outroEl.value = String(o);
-            }
-        });
-
-        if (hasOutros) {
-            const toggle = document.getElementById('toggleOutrosInput');
-            if (toggle) {
-                toggle.checked = true;
-                document.querySelectorAll('.outros-col').forEach(col => { col.style.display = 'table-cell'; });
-            }
-        }
-
-        updateAll();
     }
 
     // ── URL: ?raca=KEY (vinda do compêndio) ──────────────────
@@ -1994,9 +1503,51 @@ document.addEventListener('DOMContentLoaded', () => {
             if (filterCb) filterCb.checked = true;
         }
         // Monta a lista já com a raça e a seleciona (a URL tem prioridade sobre o estado salvo)
-        localStorage.removeItem('t20_calc_state');
         populateRaceSelect(raceId);
         handleRaceChange();
     }
 
+    // ── URL: atributos já distribuídos (vindos da ficha) ─────
+    // ?forca=2&destreza=1&pts=12&outros_sabedoria=1
+    function applyUrlAttributes(params) {
+        const num = raw => { const v = parseInt(raw, 10); return isNaN(v) ? 0 : v; };
+        const pts = parseInt(params.get('pts'), 10);
+        if (!isNaN(pts) && pts >= 0) basePoints = pts;
+
+        let hasOutros = false;
+        ATTRIBUTES.forEach(attr => {
+            if (params.has(attr)) $(attr).value = String(Math.max(-1, Math.min(4, num(params.get(attr)))));
+            if (params.has(`outros_${attr}`)) {
+                hasOutros = true;
+                $(`${attr}_outros`).value = String(num(params.get(`outros_${attr}`)));
+            }
+        });
+        if (hasOutros) setOutrosVisible(true);
+        updateAll();
+    }
+
+    // ── EVENT LISTENERS ───────────────────────────────────────
+    $('reset-button').addEventListener('click', smartReset);
+    $('enviar-ficha-button').addEventListener('click', enviarAtributosParaFicha);
+    document.querySelectorAll('.race-filter').forEach(cb => cb.addEventListener('change', handleFilterChange));
+    racaSelect.addEventListener('change', handleRaceChange);
+
+    // ── EXPOR AO GLOBAL (racas.js chama estas funções nos seus próprios eventos) ──
+    // Os "update<Raça>Attributes" já foram expostos junto de getRaceUpdater.
+    window.updateAll = updateAll;
+    window.renderRacialPowers = renderRacialPowers;
+    window.createSuragelUi = createSuragelUi;
+
+    // ── INICIALIZAÇÃO ─────────────────────────────────────────
+    populateAttributeTable();
+    populateRaceSelect('outros');
+
+    const params = new URLSearchParams(window.location.search);
+    const urlRaceId = params.get('raca');
+    if (urlRaceId && RACE_DATA[urlRaceId]) {
+        applyUrlRace(urlRaceId);
+        applyUrlAttributes(params);
+    } else if (!loadState()) {
+        handleRaceChange();
+    }
 });
