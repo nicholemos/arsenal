@@ -25,20 +25,20 @@ const SAIDA = path.join(__dirname, 'indice-busca.js');
 const ARQUIVOS_RACAS = ['calculadora/racas.js', 'calculadora/racas_dragaobrasil.js'];
 const GLOBAIS_RACAS = [
   { nome: 'RACE_DATA', rotulo: 'Raça' },
-  { nome: 'GOLEM_CHASSI', rotulo: 'Golem › Chassi' },
-  { nome: 'GOLEM_FONTES', rotulo: 'Golem › Fonte de Energia', chaveComoTitulo: true },
-  { nome: 'GOLEM_MARAVILHAS', rotulo: 'Golem › Maravilha Mecânica' },
-  { nome: 'SURAGEL_HERANCAS', rotulo: 'Suraggel › Herança', chaveComoTitulo: true },
-  { nome: 'KALLYANACH_BENCAOS', rotulo: 'Kallyanach › Bênção' },
-  { nome: 'VAMPIRO_BENCAOS', rotulo: 'Vampiro › Bênção' },
-  { nome: 'ABERRANT_MUTATIONS', rotulo: 'Aberrante › Mutação' },
-  { nome: 'KOBOLD_TALENTS', rotulo: 'Kobolds › Talento de Bando' },
-  { nome: 'MOREAU_HERANCAS', rotulo: 'Moreau › Herança', chaveComoTitulo: true },
-  { nome: 'DUENDE_PRESENTES', rotulo: 'Duende › Presente' },
-  { nome: 'QAREEN_ELEMENTOS', rotulo: 'Qareen › Elemento' },
-  { nome: 'FEERICO_BENCAOS', rotulo: 'Feérico › Bênção' },
-  { nome: 'QAREEN_UBANERI_LINHAGENS', rotulo: 'Qareen Ubaneri › Linhagem' },
-  { nome: 'LICANTROPO_TIPOS', rotulo: 'Licantropo › Tipo' }
+  { nome: 'GOLEM_CHASSI', rotulo: 'Golem › Chassi', raca: 'Golem' },
+  { nome: 'GOLEM_FONTES', rotulo: 'Golem › Fonte de Energia', chaveComoTitulo: true, raca: 'Golem' },
+  { nome: 'GOLEM_MARAVILHAS', rotulo: 'Golem › Maravilha Mecânica', raca: 'Golem' },
+  { nome: 'SURAGEL_HERANCAS', rotulo: 'Suraggel › Herança', chaveComoTitulo: true, raca: 'Suraggel - Aggelus' },
+  { nome: 'KALLYANACH_BENCAOS', rotulo: 'Kallyanach › Bênção', raca: 'Kallyanach (Ameaças)' },
+  { nome: 'VAMPIRO_BENCAOS', rotulo: 'Vampiro › Bênção', raca: 'Vampiro' },
+  { nome: 'ABERRANT_MUTATIONS', rotulo: 'Aberrante › Mutação', raca: 'Aberrante (Ghanor)' },
+  { nome: 'KOBOLD_TALENTS', rotulo: 'Kobolds › Talento de Bando', raca: 'Kobolds (Ameaças)' },
+  { nome: 'MOREAU_HERANCAS', rotulo: 'Moreau › Herança', chaveComoTitulo: true, raca: 'Moreau (Ameaças)' },
+  { nome: 'DUENDE_PRESENTES', rotulo: 'Duende › Presente', raca: 'Duende (Herois de Arton)' },
+  { nome: 'QAREEN_ELEMENTOS', rotulo: 'Qareen › Elemento', raca: 'Qareen' },
+  { nome: 'FEERICO_BENCAOS', rotulo: 'Feérico › Bênção', raca: 'Feérico' },
+  { nome: 'QAREEN_UBANERI_LINHAGENS', rotulo: 'Qareen Ubaneri › Linhagem', raca: 'Qareen Ubaneri' },
+  { nome: 'LICANTROPO_TIPOS', rotulo: 'Licantropo › Tipo', raca: 'Licantropo' }
 ];
 
 // ── Ferramentas indexadas ──────────────────────────────────────
@@ -46,6 +46,10 @@ const GLOBAIS_RACAS = [
 // globais:  variáveis globais que contêm os dados. "rotulo" aparece
 //           como categoria no resultado. Opcionais:
 //             titulo: campo com o nome do registro (padrão: name/nome/titulo...)
+//             secao: aba da ferramenta onde o registro aparece (vai no link)
+//             raca:  raça dona da opção (Golem, Kallyanach...), para o link
+//                    abrir a raça e destacar a opção
+//             nome pode ser um caminho: 'CANDEHSSA_DB.npcs'
 //             chaveComoTitulo: num mapa { 'Nome': {...} }, usa a chave como nome
 //                     quando o objeto não tem campo de nome
 //             filhos: campo de uma lista que deve virar registros próprios
@@ -75,8 +79,8 @@ const FERRAMENTAS = [
       'poderes/js/classes-data.js', 'poderes/js/classes-db-data.js', 'poderes/js/classes-db-base-data.js'],
     globais: [
       { nome: 'powersData', rotulo: 'Poder' },
-      { nome: 'origensData', rotulo: 'Origem' },
-      { nome: 'distincoesData', rotulo: 'Distinção' },
+      { nome: 'origensData', rotulo: 'Origem', secao: 'origens' },
+      { nome: 'distincoesData', rotulo: 'Distinção', secao: 'distincoes' },
       { nome: 'classesData', rotulo: 'Classe' },
       { nome: 'classesDbPowers', rotulo: 'Poder de classe (DB)' },
       { nome: 'classesDbBasePowers', rotulo: 'Poder de classe' }
@@ -102,18 +106,18 @@ const FERRAMENTAS = [
       { nome: 'armasData', rotulo: 'Arma' },
       { nome: 'armadurasData', rotulo: 'Armadura' },
       { nome: 'itensMagicosData', rotulo: 'Item mágico' },
-      { nome: 'enchantmentosData', rotulo: 'Encanto' },
-      { nome: 'modificacoesData', rotulo: 'Melhoria' },
-      { nome: 'maldicaoData', rotulo: 'Maldição' },
-      { nome: 'culinariaData', rotulo: 'Culinária' }
+      { nome: 'enchantmentosData', rotulo: 'Encanto', secao: 'encantamento' },
+      { nome: 'modificacoesData', rotulo: 'Melhoria', secao: 'Item Superior' },
+      { nome: 'maldicaoData', rotulo: 'Maldição', secao: 'Maldição' },
+      { nome: 'culinariaData', rotulo: 'Culinária', secao: 'Culinária' }
     ]
   },
   {
     id: 'str', nome: 'STR | Breves Jornadas', href: 'STR/index.html',
     arquivos: ['STR/database.js', 'STR/breves_jornadas.js'],
     globais: [
-      { nome: 'DATABASE', rotulo: 'Seção de Regras', filhos: 'artigos' },
-      { nome: 'BJ_DATABASE', rotulo: 'Breves Jornadas' }
+      { nome: 'DATABASE', rotulo: 'Seção de Regras', filhos: 'artigos', secao: 'str' },
+      { nome: 'BJ_DATABASE', rotulo: 'Breves Jornadas', secao: 'bj' }
     ]
   },
   {
@@ -125,14 +129,18 @@ const FERRAMENTAS = [
     id: 'perigos', nome: 'Perigos Complexos & Diversos', href: 'perigos/index.html',
     arquivos: ['perigos/script.js', 'perigos/perigos-diversos.js'],
     globais: [
-      { nome: 'perigos', rotulo: 'Perigo complexo' },
-      { nome: 'perigosDiversos', rotulo: 'Perigo diverso' }
+      { nome: 'perigos', rotulo: 'Perigo complexo', secao: 'complexos' },
+      { nome: 'perigosDiversos', rotulo: 'Perigo diverso', secao: 'diversos' }
     ]
   },
   {
     id: 'libertacao', nome: 'Ajuda Libertação', href: 'libertacao/index.html',
     arquivos: ['libertacao/data-candehssa.js'],
-    globais: [{ nome: 'CANDEHSSA_DB', rotulo: "Candeh'ssa" }]
+    globais: [
+      { nome: 'CANDEHSSA_DB.estabelecimentos', rotulo: "Candeh'ssa › Estabelecimento", secao: 'estabelecimentos' },
+      { nome: 'CANDEHSSA_DB.npcs', rotulo: "Candeh'ssa › NPC", secao: 'npcs' },
+      { nome: 'CANDEHSSA_DB.missoesAleatorias', rotulo: "Candeh'ssa › Missão aleatória", secao: 'missoes' }
+    ]
   }
 ];
 
@@ -140,6 +148,41 @@ const FERRAMENTAS = [
 const CAMPOS_TITULO = ['name', 'nome', 'titulo', 'title', 'pergunta', 'label'];
 // Campos ignorados no texto (imagens, ids, cores, links...)
 const CAMPOS_IGNORADOS = /^(id|_?key|slug|img|imagem|imagens|image|imageurl|imagemurl|icon|icone|url|link|href|cor|color|css|class|classe_css|type)$/i;
+
+// ── Elemento falso: guarda o HTML que as interfaces das raças montam ──
+// Opções de <select> (ex.: tipo da Herança Dracônica do Kallyanach) só
+// existem dentro de createCustomUi(); rodando a função com este elemento,
+// o texto gerado entra no índice.
+function criarElementoFalso() {
+  const el = {
+    _html: '', _filhos: [],
+    get innerHTML() { return this._html; },
+    set innerHTML(v) { this._html = String(v); this._filhos = []; },
+    get textContent() { return this._html; },
+    set textContent(v) { this._html = String(v); },
+    get value() { return ''; }, set value(v) {},
+    appendChild(f) { this._filhos.push(f); return f; },
+    append(...fs) { fs.forEach(f => this._filhos.push(f)); },
+    prepend(...fs) { fs.forEach(f => this._filhos.push(f)); },
+    insertBefore(f) { this._filhos.push(f); return f; },
+    insertAdjacentHTML(pos, html) { this._html += String(html); },
+    querySelector() { return criarElementoFalso(); },
+    querySelectorAll() { return []; },
+    getElementById() { return criarElementoFalso(); },
+    getElementsByClassName() { return []; },
+    closest() { return null; },
+    addEventListener() {}, removeEventListener() {}, dispatchEvent() {},
+    setAttribute() {}, getAttribute() { return null; }, removeAttribute() {},
+    remove() {}, focus() {}, click() {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    style: {}, dataset: {}, children: [], options: [], checked: false, disabled: false,
+    serializar() {
+      return this._html + ' ' + this._filhos.map(f =>
+        (f && typeof f.serializar === 'function') ? f.serializar() : (typeof f === 'string' ? f : '')).join(' ');
+    }
+  };
+  return el;
+}
 
 // ── Contexto falso de navegador para rodar os scripts ──────────
 function criarContexto() {
@@ -153,7 +196,16 @@ function criarContexto() {
     console: { log() {}, warn() {}, error() {}, info() {} },
     setTimeout() {}, setInterval() {}, clearTimeout() {}, requestAnimationFrame() {},
     addEventListener() {}, removeEventListener() {},
-    document: elementoFalso, navigator: { userAgent: 'node' }, location: { search: '', hash: '', href: '' },
+    document: {
+      createElement: criarElementoFalso, createTextNode: t => String(t),
+      createDocumentFragment: criarElementoFalso,
+      getElementById: criarElementoFalso, querySelector: criarElementoFalso,
+      querySelectorAll: () => [], getElementsByClassName: () => [], getElementsByName: () => [],
+      addEventListener() {}, removeEventListener() {},
+      body: criarElementoFalso(), head: criarElementoFalso(), documentElement: criarElementoFalso(),
+      readyState: 'loading'
+    },
+    navigator: { userAgent: 'node' }, location: { search: '', hash: '', href: '' },
     localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
     sessionStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
     fetch: () => new Promise(() => {}),
@@ -170,7 +222,7 @@ function prepararFonte(src) {
 
 function limparTexto(s) {
   return String(s)
-    .replace(/<(br|\/p|\/li|\/h\d|hr|\/tr|\/div)\b[^>]*>/gi, ' · ')
+    .replace(/<(br|\/p|\/li|\/h\d|hr|\/tr|\/div|\/option|\/label|\/summary|\/select)\b[^>]*>/gi, ' · ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
@@ -209,6 +261,17 @@ function coletarTexto(v, partes, profundidade) {
   }
 }
 
+// Roda createCustomUi() (se houver) e devolve o texto da interface montada.
+function textoDaInterface(obj) {
+  if (typeof obj.createCustomUi !== 'function') return '';
+  const container = criarElementoFalso();
+  try { obj.createCustomUi(container); } catch (e) { /* interface incompleta: usa o que foi montado */ }
+  const texto = limparTexto(container.serializar())
+    .replace(/(^|· )Selecione[^·]*(?= ·|$)/g, '$1')   // "Selecione", "Selecione a Maravilha"...
+    .replace(/(\s*·\s*)+/g, ' · ').replace(/^\s*·\s*|\s*·\s*$/g, '').trim();
+  return texto;
+}
+
 // Percorre a estrutura e devolve registros { titulo, trilha, texto }.
 // O primeiro objeto com título encontrado vira um registro inteiro
 // (ataques, poderes etc. dentro dele entram no texto do registro).
@@ -227,6 +290,8 @@ function extrairRegistros(raiz, opcoes) {
       const partes = [];
       const semTitulo = Object.assign({}, v); delete semTitulo[titulo.campo];
       coletarTexto(semTitulo, partes, 0);
+      const ui = textoDaInterface(v);
+      if (ui) partes.push(ui);
       registros.push({ titulo: titulo.texto, trilha: trilha.join(' › '), texto: partes.join(' · ') });
       return;
     }
@@ -271,13 +336,16 @@ FERRAMENTAS.forEach((f, idx) => {
   let total = 0;
   const vistos = new Set();
   f.globais.forEach(g => {
-    const dados = ctx[g.nome];
+    const dados = g.nome.split('.').reduce((o, k) => (o == null ? o : o[k]), ctx);
     if (dados == null) { console.warn('  ! variável não encontrada:', g.nome, '(' + f.id + ')'); avisos++; return; }
     extrairRegistros(dados, g).forEach(r => {
       const chave = r.titulo + '|' + r.texto.slice(0, 200);
       if (vistos.has(chave)) return; // duplicatas entre bancos
       vistos.add(chave);
-      entradas.push([idx, r.titulo, r.trilha, r.texto]);
+      const extra = {};
+      if (g.secao) extra.s = g.secao;
+      if (g.raca) extra.r = g.raca;
+      entradas.push(Object.keys(extra).length ? [idx, r.titulo, r.trilha, r.texto, extra] : [idx, r.titulo, r.trilha, r.texto]);
       total++;
     });
   });
@@ -290,7 +358,7 @@ const conteudo =
   '// Não edite à mão: rode `node busca/gerar-indice.js` na raiz do projeto.\n' +
   'window.ARSENAL_INDICE_BUSCA = {\n' +
   '  ferramentas: ' + JSON.stringify(ferramentasSaida) + ',\n' +
-  '  // [ferramenta, título, categoria, texto]\n' +
+  '  // [ferramenta, título, categoria, texto, { s: aba, r: raça }?]\n' +
   '  entradas: [\n' + entradas.map(e => '    ' + JSON.stringify(e)).join(',\n') + '\n  ]\n};\n';
 
 fs.writeFileSync(SAIDA, conteudo, 'utf8');
