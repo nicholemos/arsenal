@@ -1341,6 +1341,16 @@ document.addEventListener('DOMContentLoaded', () => {
             'Sem modificadores de atributos próprios' +
             `<br><b>Tipo:</b> ${sel.tipo.nome}` + cfg.bonus(sel);
         renderRacialPowers(race, buildLicantropiaDynamicPowers(sel.tipo, sel.controlar, sel.forma, opts));
+
+        // Imagem de fundo conforme o tipo (como o chassi do Golem); o Lobisomem mantém a própria.
+        const img = (raceId === 'licantropo' && sel.tipo.img) || race.imageUrl;
+        const table = $('attribute-table');
+        if (img) {
+            table.style.background = `url('${img}') no-repeat center center`;
+            table.style.backgroundSize = '75% auto';
+        } else {
+            table.style.background = '';
+        }
         updateAll();
     }
 
