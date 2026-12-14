@@ -1041,7 +1041,7 @@ const RACE_DATA = {
                 desc: 'Você pode gastar uma ação de movimento e 1 PM para forçar uma criatura em alcance curto a fazer um teste de Fortitude (CD Car). Se falhar, fica atordoada por uma rodada (uma vez por cena).'
             }
         ],
-        imageUrl: 'https://i0.wp.com/doublesama.com/wp-content/uploads/2018/04/Nadeko-Medusa.gif'
+        imageUrl: 'https://64.media.tumblr.com/9cb335cbb0b9f0c41073f720b77d0d48/3d9ec350545f656d-cd/s400x600/a4ab05b23fddf849388b9fb06f17dc828648f1d7.gifv'
     },
 
     osteon: {
@@ -3219,7 +3219,7 @@ const RACE_DATA = {
                 desc: 'Você sofre os efeitos de licantropia (veja Licantropia). Durante uma transformação involuntária, você se torna um personagem sob controle do mestre.'
             }
         ],
-        imageUrl: '',
+        imageUrl: 'https://i.ibb.co/jvMLQzTg/25c83a691439fac2e31ec96a33cb1952.gif',
         source: 'Bestiário'
     },
 
@@ -3248,7 +3248,7 @@ const RACE_DATA = {
                 desc: 'Se estiver adjacente a uma queda de 3m ou mais (como um buraco ou penhasco), você fica abalado.'
             }
         ],
-        imageUrl: 'https://i.ibb.co/HTHS4d0g/images-q-tbn-ANd9-Gc-T8vusog-Xtr-I75u85-Gp-FDtl-GZg04-Fbah-Iqy-INp7-U1-G9pu-Vqpru6k-U0t-Ti-Vp-s-10.jpg',
+        imageUrl: 'https://i.ibb.co/nqFmpGqb/b82ney.gif',
         source: 'Bestiário'
     },
 
