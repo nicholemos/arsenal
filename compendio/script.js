@@ -66,9 +66,10 @@
       ameacas: { label: 'Ameaças de Arton', short: 'Ameaças', color: '#b5384f' },
       DHracas: { label: 'Heróis de Arton', short: 'Heróis', color: '#4a72b0' },
       dragaobrasil: { label: 'Dragão Brasil', short: 'DB', color: '#e07b39' },
+      bestiario: { label: 'Bestiário', short: 'Bestiário', color: '#7a8b3f' },
       outraRaca: { label: 'Outras Fontes', short: 'Outras', color: '#8a63b5' }
     };
-    var SOURCE_ORDER = ['base', 'ghanor', 'ameacas', 'DHracas', 'dragaobrasil', 'outraRaca'];
+    var SOURCE_ORDER = ['base', 'ghanor', 'ameacas', 'DHracas', 'dragaobrasil', 'bestiario', 'outraRaca'];
 
     var ATTR_ABBR = {
       forca: 'FOR', destreza: 'DES', constituicao: 'CON',
