@@ -4747,7 +4747,55 @@ const itensData = {
             "descricao": "Comer o fígado abençoado de um lagarto-trovão aumenta a Força do personagem em +1. Um personagem só pode aumentar sua Força desta forma uma vez.",
             "fonte": "Aventuras",
             "imagem": "https://www.casadecarnespine.com.br/wp-content/uploads/2023/01/figado-de-boi.jpg"
+        },
+        // ------- Bestiário -------
+
+        {
+            "nome": "Veneno Ósseo",
+            "preco": "T$ 20",
+            "espacos": "0,5",
+            "categoria": "Item Geral",
+            "tipo": "Veneno",
+            "descricao": "Este veneno de pó ósseo é fabricado a partir de uma combinação de técnicas e habilidades inatas dos driggs, por isso não pode ser produzido por outros alquimistas. A poeira fina de ossos tratados corrói as fossas nasais e causa sangramentos terríveis. Inalação, perde 4d4 PV e fica sangrando (perde 2d4 PV).",
+            "fonte": "Bestiário de Arton"
+        },
+        {
+            "nome": "Bomba Óssea",
+            "preco": "T$ 30",
+            "espacos": "0,5",
+            "categoria": "Item Geral",
+            "tipo": "Veneno",
+            "descricao": "Um frasco com uma mistura de veneno e farelo de osso. Para usá-lo, você gasta uma ação padrão e o arremessa em um ponto em alcance curto. Criaturas a até 3m desse ponto perdem 4d4 pontos de vida por veneno e ficam sangrando (Fortitude CD Des reduz à metade e evita a condição).",
+            "fonte": "Bestiário de Arton"
+        },
+        {
+            "nome": "Osso Entalhado (Arma)",
+            "preco": "+T$ 300",
+            "espacos": "—",
+            "categoria": "Material Especial",
+            "tipo": "Arma",
+            "descricao": "Ossos especialmente tratados pelos driggs (fabricado apenas por driggs com o poder Artesão de Ossos). Um veneno aplicado na arma não desaparece ao fim da cena (ele ainda acaba ao acertar um ataque).",
+            "fonte": "Bestiário de Arton"
+        },
+        {
+            "nome": "Osso Entalhado (Armadura e Escudo)",
+            "preco": "+T$ 300",
+            "espacos": "—",
+            "categoria": "Material Especial",
+            "tipo": "Armadura e Escudo",
+            "descricao": "Ossos especialmente tratados pelos driggs (fabricado apenas por driggs com o poder Artesão de Ossos). Você pode aplicar uma dose de veneno de contato no item como se fosse uma arma. Quando uma criatura faz um ataque corpo a corpo contra você, você pode gastar esse veneno para aplicá-lo nesse atacante.",
+            "fonte": "Bestiário de Arton"
+        },
+        {
+            "nome": "Osso Entalhado (Esotérico)",
+            "preco": "+T$ 300",
+            "espacos": "—",
+            "categoria": "Material Especial",
+            "tipo": "Esotérico",
+            "descricao": "Ossos especialmente tratados pelos driggs (fabricado apenas por driggs com o poder Artesão de Ossos). Você pode aplicar uma dose de veneno de contato no item como se fosse uma arma. Quando usa uma magia de necromancia em uma única criatura, você pode gastar esse veneno para aplicá-lo nesse alvo.",
+            "fonte": "Bestiário de Arton"
         }
+
 
     ]
 };
