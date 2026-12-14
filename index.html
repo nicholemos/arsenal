@@ -307,6 +307,133 @@
       margin: 8px 0 4px 4px;
     }
 
+    /* ===== BUSCA DENTRO DAS FERRAMENTAS ===== */
+    .deep-search {
+      display: none;
+      margin: 8px 0 24px;
+    }
+
+    .deep-search.visible {
+      display: block;
+    }
+
+    .deep-search-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 12px 4px;
+    }
+
+    .deep-search-header .section-title {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    .deep-search-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .deep-group {
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-dark-panel);
+      overflow: hidden;
+    }
+
+    .deep-group-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gold-primary);
+    }
+
+    .deep-group-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .deep-group-title a:hover {
+      text-decoration: underline;
+    }
+
+    .deep-group-count {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .deep-result {
+      display: block;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .deep-result:last-of-type {
+      border-bottom: none;
+    }
+
+    .deep-result:hover,
+    .deep-result:focus-visible {
+      background: var(--bg-dark-panel-hover);
+      outline: none;
+    }
+
+    .deep-result-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .deep-result-cat {
+      margin-left: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .deep-result-snippet {
+      margin-top: 3px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .deep-result mark {
+      background: var(--gold-glow);
+      color: var(--text-primary);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .deep-more {
+      display: block;
+      width: 100%;
+      padding: 8px 14px;
+      border: none;
+      border-top: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--gold-primary);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .deep-more:hover {
+      background: var(--bg-dark-panel-hover);
+    }
+
     /* ===== COLLAPSIBLE SECTIONS ===== */
     .collapsible-section {
       margin-bottom: 16px;
@@ -841,7 +968,7 @@
 
     <div class="search-wrapper">
       <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="Buscar ferramenta por nome..." oninput="filterCards()">
+      <input type="text" id="searchInput" placeholder="Buscar ferramenta, magia, ameaça, item, poder..." oninput="filterCards()" autocomplete="off">
     </div>
     <div class="search-count" id="searchCount"></div>
 
@@ -1007,6 +1134,15 @@
 
       </div>
     </details>
+
+    <!-- Resultados dentro das ferramentas (busca global) -->
+    <section class="deep-search" id="deepSearch" aria-live="polite">
+      <div class="deep-search-header">
+        <div class="section-title">🔎 Dentro das ferramentas</div>
+        <span class="deep-search-status" id="deepSearchStatus"></span>
+      </div>
+      <div id="deepSearchResults"></div>
+    </section>
 
   </main>
 
@@ -1207,6 +1343,8 @@
           sec.open = true;
         }
       });
+
+      if (window.buscaNasFerramentas) window.buscaNasFerramentas(input);
     }
 
     // ===== SISTEMA DE FAVORITOS =====
@@ -1287,6 +1425,187 @@
     })();
   </script>
 
+
+  <script>
+    // ===== BUSCA DENTRO DAS FERRAMENTAS =====
+    // O índice (busca/indice-busca.js) é gerado por `node busca/gerar-indice.js`
+    // e só é baixado na primeira vez que alguém digita na busca.
+    (function () {
+      var MIN_CHARS = 3;
+      var POR_FERRAMENTA = 5;       // resultados visíveis antes de "mostrar mais"
+      var MAX_POR_FERRAMENTA = 60;  // teto por ferramenta
+      var CONTEXTO = 70;            // caracteres antes/depois do termo no trecho
+
+      var box = document.getElementById('deepSearch');
+      var resultsEl = document.getElementById('deepSearchResults');
+      var statusEl = document.getElementById('deepSearchStatus');
+      var indice = null, carregando = false, falhou = false;
+      var consultaPendente = '', timer = null;
+      var expandidos = {};
+
+      // Minúsculas sem acento, mantendo o mesmo comprimento do texto original
+      // (assim a posição encontrada serve para recortar o trecho original).
+      var ACENTOS = {};
+      'àáâãäåāăą'.split('').forEach(function (c) { ACENTOS[c] = 'a'; });
+      'çćĉċč'.split('').forEach(function (c) { ACENTOS[c] = 'c'; });
+      'èéêëēĕėęě'.split('').forEach(function (c) { ACENTOS[c] = 'e'; });
+      'ìíîïĩīĭįı'.split('').forEach(function (c) { ACENTOS[c] = 'i'; });
+      'ñńņň'.split('').forEach(function (c) { ACENTOS[c] = 'n'; });
+      'òóôõöøōŏő'.split('').forEach(function (c) { ACENTOS[c] = 'o'; });
+      'ùúûüũūŭůűų'.split('').forEach(function (c) { ACENTOS[c] = 'u'; });
+      'ýÿ'.split('').forEach(function (c) { ACENTOS[c] = 'y'; });
+      function normalizar(t) {
+        return String(t).replace(/İ/g, 'I').toLowerCase().replace(/[^\u0000-\u007f]/g, function (c) {
+          return ACENTOS[c] || c;
+        });
+      }
+
+      function escapar(t) {
+        return String(t).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      // Posição do termo só quando ele começa uma palavra
+      // ("palha" acha "Palha" e "palhaço", mas não "espalhar").
+      var LETRA = /[a-z0-9]/;
+      function acharInicioPalavra(normal, termo, desde) {
+        var pos = normal.indexOf(termo, desde || 0);
+        while (pos > 0 && LETRA.test(normal.charAt(pos - 1))) pos = normal.indexOf(termo, pos + 1);
+        return pos;
+      }
+
+      function destacar(original, normal, termo) {
+        var out = '', i = 0, pos;
+        while ((pos = acharInicioPalavra(normal, termo, i)) > -1) {
+          out += escapar(original.slice(i, pos)) + '<mark>' + escapar(original.slice(pos, pos + termo.length)) + '</mark>';
+          i = pos + termo.length;
+        }
+        return out + escapar(original.slice(i));
+      }
+
+      function trecho(texto, normal, pos, termo) {
+        var ini = Math.max(0, pos - CONTEXTO), fim = Math.min(texto.length, pos + termo.length + CONTEXTO);
+        // não corta palavras ao meio
+        if (ini > 0) { var esp = texto.indexOf(' ', ini); if (esp > -1 && esp < pos) ini = esp + 1; }
+        if (fim < texto.length) { var esp2 = texto.lastIndexOf(' ', fim); if (esp2 > pos + termo.length) fim = esp2; }
+        return (ini > 0 ? '… ' : '') + destacar(texto.slice(ini, fim), normal.slice(ini, fim), termo) + (fim < texto.length ? ' …' : '');
+      }
+
+      function carregarIndice() {
+        if (indice || carregando || falhou) return;
+        carregando = true;
+        statusEl.textContent = 'Carregando índice…';
+        var s = document.createElement('script');
+        s.src = 'busca/indice-busca.js';
+        s.onload = function () {
+          var dados = window.ARSENAL_INDICE_BUSCA;
+          carregando = false;
+          if (!dados) { falhou = true; statusEl.textContent = 'Índice de busca indisponível.'; return; }
+          indice = {
+            ferramentas: dados.ferramentas,
+            entradas: dados.entradas.map(function (e) {
+              return { f: e[0], titulo: e[1], cat: e[2], texto: e[3], tituloN: normalizar(e[1]), textoN: normalizar(e[3]) };
+            })
+          };
+          buscar(consultaPendente);
+        };
+        s.onerror = function () {
+          carregando = false; falhou = true;
+          statusEl.textContent = 'Não foi possível carregar o índice (busca/indice-busca.js).';
+        };
+        document.head.appendChild(s);
+      }
+
+      function buscar(consulta) {
+        var termo = normalizar(consulta.trim());
+        resultsEl.innerHTML = '';
+        if (termo.length < MIN_CHARS) { box.classList.remove('visible'); return; }
+        box.classList.add('visible');
+        if (!indice) { carregarIndice(); return; }
+
+        // Agrupa por ferramenta; nome que contém o termo vem antes.
+        var grupos = {};
+        indice.entradas.forEach(function (e) {
+          var noTitulo = acharInicioPalavra(e.tituloN, termo);
+          var noTexto = acharInicioPalavra(e.textoN, termo);
+          if (noTitulo < 0 && noTexto < 0) return;
+          var g = grupos[e.f] || (grupos[e.f] = { total: 0, itens: [] });
+          g.total++;
+          if (g.itens.length >= MAX_POR_FERRAMENTA * 3) return;
+          var peso = noTitulo === 0 ? (e.tituloN === termo ? 0 : 1) : noTitulo > 0 ? 2 : 3;
+          g.itens.push({ e: e, peso: peso, pos: noTexto, posTitulo: noTitulo });
+        });
+
+        var ids = Object.keys(grupos).sort(function (a, b) {
+          var pa = Math.min.apply(null, grupos[a].itens.map(function (x) { return x.peso; }));
+          var pb = Math.min.apply(null, grupos[b].itens.map(function (x) { return x.peso; }));
+          return pa - pb || grupos[b].total - grupos[a].total;
+        });
+
+        var totalGeral = 0;
+        ids.forEach(function (id) { totalGeral += grupos[id].total; });
+        statusEl.textContent = totalGeral
+          ? totalGeral + ' resultado' + (totalGeral !== 1 ? 's' : '') + ' em ' + ids.length + ' ferramenta' + (ids.length !== 1 ? 's' : '')
+          : 'Nenhum resultado dentro das ferramentas.';
+
+        var html = '';
+        ids.forEach(function (id) {
+          var g = grupos[id], ferr = indice.ferramentas[id];
+          g.itens.sort(function (a, b) { return a.peso - b.peso || a.e.titulo.localeCompare(b.e.titulo, 'pt'); });
+          var limite = expandidos[id] ? MAX_POR_FERRAMENTA : POR_FERRAMENTA;
+          var link = ferr.href + '?busca=' + encodeURIComponent(consulta.trim());
+
+          html += '<div class="deep-group">' +
+            '<div class="deep-group-title"><a href="' + escapar(link) + '">' + escapar(ferr.nome) + '</a>' +
+            '<span class="deep-group-count">' + g.total + ' resultado' + (g.total !== 1 ? 's' : '') + '</span></div>';
+
+          g.itens.slice(0, limite).forEach(function (x) {
+            var e = x.e;
+            var titulo = e.titulo.length > 140 ? e.titulo.slice(0, 137) + '…' : e.titulo;
+            var tituloN = e.tituloN.slice(0, titulo.length);
+            var snippet = x.pos > -1
+              ? trecho(e.texto, e.textoN, x.pos, termo)
+              : x.posTitulo + termo.length > titulo.length - 1
+                ? trecho(e.titulo, e.tituloN, x.posTitulo, termo)   // termo ficou fora do título encurtado
+                : escapar(e.texto.length > 160 ? e.texto.slice(0, 157) + '…' : e.texto);
+            html += '<a class="deep-result" href="' + escapar(link) + '">' +
+              '<span class="deep-result-name">' + destacar(titulo, tituloN, termo) + '</span>' +
+              '<span class="deep-result-cat">' + escapar(e.cat) + '</span>' +
+              (snippet ? '<div class="deep-result-snippet">' + snippet + '</div>' : '') +
+              '</a>';
+          });
+
+          if (g.total > limite && limite < MAX_POR_FERRAMENTA) {
+            html += '<button type="button" class="deep-more" data-ferramenta="' + id + '">Mostrar mais (' +
+              Math.min(g.total, MAX_POR_FERRAMENTA) + ')</button>';
+          } else if (g.total > MAX_POR_FERRAMENTA && expandidos[id]) {
+            html += '<a class="deep-more" href="' + escapar(link) + '">+' + (g.total - MAX_POR_FERRAMENTA) +
+              ' outros — abrir ' + escapar(ferr.nome) + '</a>';
+          }
+          html += '</div>';
+        });
+        resultsEl.innerHTML = html;
+      }
+
+      resultsEl.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.deep-more[data-ferramenta]');
+        if (!btn) return;
+        expandidos[btn.getAttribute('data-ferramenta')] = true;
+        buscar(consultaPendente);
+      });
+
+      window.buscaNasFerramentas = function (consulta) {
+        if (consulta !== consultaPendente) expandidos = {};
+        consultaPendente = consulta;
+        clearTimeout(timer);
+        timer = setTimeout(function () { buscar(consulta); }, 200);
+      };
+
+      // Baixa o índice assim que o usuário foca a busca, para a primeira consulta ser rápida.
+      document.getElementById('searchInput').addEventListener('focus', carregarIndice, { once: true });
+    })();
+  </script>
 </body>
 
 </html>
