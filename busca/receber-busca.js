@@ -139,7 +139,14 @@
       });
     },
 
-    ameacas: function () {
+    ameacas: async function () {
+      // Livros fora do básico (Bestiário, Jornadas...) só aparecem com a caixa marcada.
+      var livro = secao && document.getElementById('db-check-' + secao);
+      if (livro && !livro.checked) {
+        livro.checked = true;
+        livro.dispatchEvent(new Event('change', { bubbles: true }));
+        await pausa(250);
+      }
       return buscarEDestacar({
         campo: '#search-input', nome: '.card-name', card: '.threat-card',
         abrir: function (card) {

@@ -65,12 +65,13 @@ const FERRAMENTAS = [
     arquivos: ['ameacas/db/ameacas_db.js', 'ameacas/db/bestiario.js', 'ameacas/db/dragaobrasil.js',
       'ameacas/db/duelo_dragoes.js', 'ameacas/db/guerra.js', 'ameacas/db/jornadas.js'],
     globais: [
-      { nome: 'AMEACAS_DB', rotulo: 'Ameaças de Arton' },
-      { nome: 'BESTIARIO_DB', rotulo: 'Bestiário de Arton' },
-      { nome: 'dragaobrasil_db', rotulo: 'Dragão Brasil' },
-      { nome: 'DUELO_DRAGOES_DB', rotulo: 'Duelo de Dragões' },
-      { nome: 'GUERRA_DB', rotulo: 'Guerra' },
-      { nome: 'JORNADAS_DB', rotulo: 'Jornadas' }
+      // secao = livro: o link marca a caixa db-check-<secao> no Ameaças
+      { nome: 'AMEACAS_DB', rotulo: 'Ameaças de Arton', secao: 'geral' },
+      { nome: 'BESTIARIO_DB', rotulo: 'Bestiário de Arton', secao: 'bestiario' },
+      { nome: 'dragaobrasil_db', rotulo: 'Dragão Brasil', secao: 'dragao-brasil' },
+      { nome: 'DUELO_DRAGOES_DB', rotulo: 'Duelo de Dragões', secao: 'duelo-dragoes' },
+      { nome: 'GUERRA_DB', rotulo: 'Guerra', secao: 'guerra' },
+      { nome: 'JORNADAS_DB', rotulo: 'Jornadas', secao: 'jornadas' }
     ]
   },
   {
