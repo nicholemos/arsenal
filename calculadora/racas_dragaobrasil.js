@@ -180,7 +180,7 @@ const RACE_DATA_DRAGAOBRASIL = {
                 desc: 'Você é perito nas armas tradicionais anãs. Para você, todos os machados, martelos, marretas e picaretas são armas simples. Você recebe +2 em ataques com essas armas.'
             }
         ],
-        imageUrl: 'https://media.tenor.com/JlNMYAZ81AkAAAAM/senshi-senshi-of-izganda.gif'
+        imageUrl: 'https://i.ibb.co/fd2bNZTb/5f68dcbe0a29b782c3f5b83451c35ed6cc114cec.gif'
     },
 
     // MOVIDO para racas.js (fonte: Bestiário) — Elfo-do-Gelo
@@ -313,7 +313,7 @@ const RACE_DATA_DRAGAOBRASIL = {
                 desc: 'Pode lançar uma magia de 1º círculo à sua escolha, da energia correspondente à sua Natureza Elemental. Caso aprenda novamente essa magia, seu custo diminui em −1 PM. Não pode conjurá-la se estiver cego ou em condição semelhante.'
             }
         ],
-        imageUrl: 'https://64.media.tumblr.com/9cb335cbb0b9f0c41073f720b77d0d48/3d9ec350545f656d-cd/s400x600/a4ab05b23fddf849388b9fb06f17dc828648f1d7.gifv',
+        imageUrl: 'https://i0.wp.com/doublesama.com/wp-content/uploads/2018/04/Nadeko-Medusa.gif',
 
         // Olhar Místico: magia de 1º círculo da energia da Natureza Elemental.
         spellPicks: [
@@ -487,9 +487,11 @@ window.RACE_DATA = Object.assign(window.RACE_DATA || {}, RACE_DATA_DRAGAOBRASIL)
 window.FEERICO_BENCAOS = FEERICO_BENCAOS;
 window.QAREEN_UBANERI_LINHAGENS = QAREEN_UBANERI_LINHAGENS;
 window.QAREEN_UBANERI_INTRO = QAREEN_UBANERI_INTRO;
+// img: imagem de fundo da Calculadora quando este tipo é escolhido na raça Licantropo
 window.LICANTROPO_TIPOS = {
     lobo: {
         nome: 'Lobo',
+        img: 'https://i.ibb.co/k64tY0vb/tumblr-n5sadgg-N6c1txx70ho4-400.gif',
         empatia: 'Lobos',
         formaLabel: 'Lobo',
         empatiaDesc: 'Você recebe +5 em testes de Adestramento com lobos e lobos-das-cavernas e pode usar esta perícia para mudar atitude e persuasão com estas criaturas.',
@@ -498,24 +500,28 @@ window.LICANTROPO_TIPOS = {
     },
     onca: {
         nome: 'Onça',
+        img: 'https://i.ibb.co/0VfB6gqC/tumblr-p0f1sc-OQjd1s5xnfvo5-540.gif',
         empatia: 'Onças',
         hibrida: 'Pode usar Emboscar. Se já possuir esse poder, seu custo diminui em 1 PM.',
         fera: 'Tamanho Médio, deslocamento 15m e natação 6m. Possui mordida e duas garras naturais (1d6, crítico ×2). Pode usar Emboscar; se já possuir esse poder, seu custo diminui em 1 PM.'
     },
     rato: {
         nome: 'Rato',
+        img: 'https://i.ibb.co/fzhY3wv6/cev6c4v3xo171.gif',
         empatia: 'Ratos',
         hibrida: 'Deslocamento de escalada igual à metade do deslocamento terrestre. Quando sua mordida causa um acerto crítico, deixa a armadura do alvo avariada; se ele não usar armadura, aumenta o multiplicador de crítico em +1.',
         fera: 'Tamanho Minúsculo, deslocamento 12m e escalada igual à metade do deslocamento terrestre. Possui mordida natural (1d6, crítico ×2). Quando a mordida causa um acerto crítico, deixa a armadura do alvo avariada; se ele não usar armadura, aumenta o multiplicador de crítico em +1.'
     },
     selako: {
         nome: 'Selako',
+        img: 'https://i.ibb.co/Qv7pXWBJ/b82mrn.gif',
         empatia: 'Selakos',
         hibrida: 'Deslocamento de natação igual ao deslocamento terrestre. Quando sua mordida causa um acerto crítico, o alvo fica sangrando.',
         fera: 'Deslocamento de natação igual ao deslocamento terrestre. Possui mordida natural (1d6, crítico ×2). Quando a mordida causa um acerto crítico, o alvo fica sangrando.'
     },
     texugo: {
         nome: 'Texugo',
+        img: 'https://media.tenor.com/lGZKeP9t_PUAAAAM/texugo-zeca-urubu.gif',
         empatia: 'Texugos',
         hibrida: 'Pode usar Durão. Se já possuir esse poder, seu custo diminui em 1 PM.',
         fera: 'Tamanho Pequeno, deslocamento 12m e escavação 3m. Possui mordida natural (1d6, crítico ×2, perfuração). Uma vez por rodada, ao usar Agredir com uma arma, pode gastar 1 PM para um ataque extra de mordida. Pode usar Durão; se já possuir esse poder, seu custo diminui em 1 PM.'
