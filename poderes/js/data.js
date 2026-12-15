@@ -9161,7 +9161,7 @@ const powersData = [
     {
         name: "Arquearia Élfica",
         type: "raca",
-        category: "Elfo",
+        category: "Elfo, Elfo-do-Gelo",
         source: "herois",
         req: "-",
         desc: "Arcos contam como armas simples. Recebe +2 dano com arcos."
@@ -9217,7 +9217,7 @@ const powersData = [
     {
         name: "Cascos Poderosos",
         type: "raca",
-        category: "Centauro, Minotauro, Sátiro",
+        category: "Centauro, Minotauro, Sátiro, Manotauro",
         source: "herois",
         req: "-",
         desc: "Ao fazer ataque desarmado, gaste 1 PM para usar cascos: +1 dado de dano (apenas letal)."
@@ -9233,7 +9233,7 @@ const powersData = [
     {
         name: "Citadino",
         type: "raca",
-        category: "Humano, Hynne, Kliren, Meio-Elfo",
+        category: "Humano, Hynne, Kliren, Meio-Elfo, Vampiro",
         source: "herois",
         req: "-",
         desc: "+2 em perícias baseadas em Carisma (exceto Adestramento)."
@@ -9354,7 +9354,7 @@ const powersData = [
     {
         name: "Entre as Pernas",
         type: "raca",
-        category: "Goblin, Hynne, Kobolds",
+        category: "Goblin, Hynne, Kobolds, Drigg",
         source: "herois",
         req: "Treinado em Acrobacia",
         desc: "Pode ocupar espaço de criatura 2 categorias maior (em vez de 3). Enquanto no espaço dela, ataques em você têm 25% chance de acertá-la."
@@ -9386,7 +9386,7 @@ const powersData = [
     {
         name: "Estirpe Arcana",
         type: "raca",
-        category: "Elfo, Eiradaan, Nagah (fêmea)",
+        category: "Elfo, Eiradaan, Nagah (fêmea), Lâmia",
         source: "herois",
         req: "-",
         desc: "Recebe +2 PM por patamar e +2 em Misticismo."
@@ -9416,12 +9416,36 @@ const powersData = [
         desc: "Escolha uma perícia de Carisma. Pode usar Inteligência nela."
     },
     {
-        name: "Familiar Elemental",
+        name: "Familiar de Água",
         type: "raca",
-        category: "Qareen (Água, Ar, Fogo, Terra)",
+        category: "Qareen, Elfo-do-Gelo",
         source: "herois",
         req: "Possuir familiar",
-        desc: "Familiar vira elemental (imune ao elemento). Ao lançar magia desse elemento, ganha +1 PM para aprimoramentos."
+        desc: "Familiar vira elemental (imune a dano de frio). Ao lançar magia desse elemento, ganha +1 PM para aprimoramentos."
+    },
+    {
+        name: "Familiar de Fogo",
+        type: "raca",
+        category: "Qareen, Salamandra",
+        source: "herois",
+        req: "Possuir familiar",
+        desc: "Familiar vira elemental (imune a dano de fogo). Ao lançar magia desse elemento, ganha +1 PM para aprimoramentos."
+    },
+    {
+        name: "Familiar de Terra",
+        type: "raca",
+        category: "Qareen",
+        source: "herois",
+        req: "Possuir familiar",
+        desc: "Familiar vira elemental (imune a dano de ácido). Ao lançar magia desse elemento, ganha +1 PM para aprimoramentos."
+    },
+    {
+        name: "Familiar de Ar",
+        type: "raca",
+        category: "Qareen",
+        source: "herois",
+        req: "Possuir familiar",
+        desc: "Familiar vira elemental (imune a dano de eletricidade). Ao lançar magia desse elemento, ganha +1 PM para aprimoramentos."
     },
     {
         name: "Familiar de Luz",
@@ -9442,7 +9466,7 @@ const powersData = [
     {
         name: "Faro Aprimorado",
         type: "raca",
-        category: "Minotauro, Moreau do Lobo",
+        category: "Minotauro, Moreau do Lobo, Drigg",
         source: "herois",
         req: "-",
         desc: "+2 Intuição/Investigação/Percepção, +5 Sobrevivência (rastrear). Percebe criaturas em alcance curto (faro)."
@@ -9458,7 +9482,7 @@ const powersData = [
     {
         name: "Fúria Aterrorizante",
         type: "raca",
-        category: "Galokk, Ogro",
+        category: "Galokk, Ogro, Khelk'kar",
         source: "herois",
         req: "Fúria ou Fúria Divina",
         desc: "Ao entrar em Fúria, inimigos (curto) ficam Abalados (Vontade reduz para 1 rodada)."
@@ -9530,7 +9554,7 @@ const powersData = [
     {
         name: "Herança Erudita",
         type: "raca",
-        category: "Eiradaan, Elfo, Kallyanach",
+        category: "Eiradaan, Elfo, Kallyanach, Lâmia",
         source: "herois",
         req: "-",
         desc: "Escolha uma perícia de Inteligência. Soma seu Carisma nela."
@@ -9546,7 +9570,7 @@ const powersData = [
     {
         name: "Magia Ofídica",
         type: "raca",
-        category: "Medusa, Moreau da Serpente, Nagah",
+        category: "Medusa, Moreau da Serpente, Nagah, Salamandra",
         source: "herois",
         req: "Lançar magias",
         desc: "CD de venenos aumenta +1 e dano aumenta +1 por dado para cada círculo de magia que pode lançar."
@@ -9562,7 +9586,7 @@ const powersData = [
     {
         name: "Marrada Poderosa",
         type: "raca",
-        category: "Minotauro, Sátiro",
+        category: "Minotauro, Sátiro, Manotauro",
         source: "herois",
         req: "-",
         desc: "Ao acertar investida com chifres: dano aumenta um passo e pode gastar 1 PM para ataque extra (desarmado/arma) com bônus de investida."
@@ -12583,7 +12607,8 @@ const powersData = [
         req: "Especial: Contribuir com a Vigília das Segundas Chances ou realizar juramento para Thyatis.",
         desc: "Você recebe o poder Dom da Imortalidade, mas só pode usá-lo na primeira vez que morrer na campanha."
     },
-     {
+
+    {
         name: "Canção da Pedra",
         type: "conceded",
         category: "Allihanna, Megalokk",
@@ -12645,9 +12670,81 @@ const powersData = [
         name: "Controlar Licantropia",
         type: "destiny",
         category: "Geral",
-        source: "dragaobrasil",
+        source: "bestiario",
         req: "Saber que contraiu licantropia",
         desc: "Você aprendeu uma forma de controlar sua licantropia. Você ainda é afetado quando presencia algum tipo de violência, mas, quando faz um teste de Vontade para impedir a transformação, rola dois dados e usa o melhor resultado. Se não estiver transformado pela maldição, pode gastar uma ação completa e 3 PM para assumir sua forma híbrida ou de fera, mantendo o controle sobre suas ações. Cada transformação dura pelo tempo que você quiser, mas você reverte à forma normal se ficar inconsciente ou morrer. Por fim, habilidades e efeitos que afetam a Forma Selvagem de um druida se aplicam às suas formas de licantropo."
+    },
+    {
+        name: "Alma de Fornalha",
+        type: "raca",
+        category: "Salamandra",
+        source: "bestiario",
+        req: "7º nível de personagem.",
+        desc: "Sua redução de fogo se torna imunidade a fogo e, quando usa Calor Natural, você pode pagar +2 PM para aumentar o dano de fogo dos ataques para +2d6."
+    },
+    {
+        name: "Artesão de Ossos",
+        type: "raca",
+        category: "Drigg",
+        source: "bestiario",
+        req: "-",
+        desc: "Você sabe como empregar as técnicas de artesanato de ossos dos driggs em qualquer item que consiga fabricar (veja quadro)."
+    },
+    {
+        name: "Braços Mutantes",
+        type: "raca",
+        category: "Khelk'kar",
+        source: "bestiario",
+        req: "-",
+        desc: "Você desenvolveu dois braços extras com mãos funcionais. Eles podem empunhar itens normalmente, mas não fornecem ações ou ataques extras."
+    },
+    {
+        name: "Cauda Preênsil",
+        type: "raca",
+        category: "Nagah, Salamandra",
+        source: "bestiario",
+        req: "-",
+        desc: "Sua cauda funciona como um braço adicional. Isso permite empunhar um objeto, mas não concede ações extras. Se usá-la para empunhar uma arma leve, quando faz um ataque com a cauda, você pode substituir esse ataque por um ataque com a arma empunhada."
+    },
+    {
+        name: "Chifrada Revidante",
+        type: "raca",
+        category: "Várias",
+        source: "bestiario",
+        req: "Fúria ou Fúria Divina, arma natural de chifres fornecida por uma habilidade de raça.",
+        desc: "Uma vez por rodada, quando sofre dano de um ataque corpo a corpo enquanto está em fúria, você pode gastar 1 PM para fazer um ataque de chifres contra o atacante."
+    },
+    {
+        name: "Galope Atropelador",
+        type: "raca",
+        category: "Várias",
+        source: "bestiario",
+        req: "Arma natural de cascos por uma habilidade de raça.",
+        desc: "Você pode gastar 2 PM e uma ação completa para percorrer até o dobro do seu deslocamento; isso permite passar pelo espaço ocupado por inimigos menores que você, mas não permite passar duas vezes pelo mesmo espaço. Criaturas nos espaços percorridos sofrem dano igual ao dano de seu ataque com cascos e ficam caídas (Reflexos CD For reduz à metade e evita a condição)."
+    },
+    {
+        name: "Magia Sedutora",
+        type: "raca",
+        category: "Lâmia, Nagah",
+        source: "bestiario",
+        req: "Car 1.",
+        desc: "Criaturas que possam se sentir fisicamente atraídas por você sofrem –2 em testes de resistência contra suas magias."
+    },
+    {
+        name: "Marca de Beluhga",
+        type: "raca",
+        category: "Elfo-do-gelo",
+        source: "bestiario",
+        req: "-",
+        desc: "Você pode gastar 1 PM para criar uma camada de gelo sobre um de seus itens. Esta camada dura até o fim da cena e concede os benefícios da melhoria gelo eterno (Tormenta20, p. 166), cumulativo com outros materiais especiais. (Mágica)"
+    },
+    {
+        name: "Pressionar",
+        type: "raca",
+        category: "Khelk'kar",
+        source: "bestiario",
+        req: "-",
+        desc: "Se estiver agarrando uma criatura com suas pinças, no início de cada um de seus turnos você causa o dano das pinças automaticamente nessa criatura. Sempre que rolar o resultado máximo em um desses dados de dano, você rola um dado extra, repetindo o processo a cada resultado máximo até um total de vezes igual ao valor máximo do dado."
     },
 
 ];
