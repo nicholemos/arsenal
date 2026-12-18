@@ -1,1152 +1,179 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arsenal do Mestre — Tormenta20</title>
-
-  <style>
-    @font-face {
-      font-family: "Tormenta";
-      src: url("assets/fonts/Tormenta.ttf") format("truetype");
-    }
-
-    :root {
-      /* Tema Padrão: Sangue */
-      --bg-dark-base: #0a0404;
-      --bg-dark-surface: #120a0a;
-      --bg-dark-panel: #160e0e;
-      --bg-dark-panel-hover: #241414;
-      --border-color: #4a1414;
-      --text-primary: #e8e4e4;
-      --text-secondary: #a39898;
-      --text-muted: #736868;
-      --gold-primary: #cc0d0d;
-      --gold-secondary: #cfa053;
-      --gold-glow: rgba(204, 13, 13, 0.35);
-      --glass-bg: rgba(22, 14, 14, 0.75);
-      --glass-backdrop: blur(12px);
-      --font-heading: "Tormenta", serif;
-      --font-body: 'Segoe UI', sans-serif;
-      --radius-lg: 16px;
-      --radius-md: 10px;
-
-      /* Botões sem imagens */
-      --card-btn-text-gradient: linear-gradient(135deg, #ff4d4d, #ffffff);
-      --card-btn-text-shadow: 0 2px 12px var(--gold-glow);
-    }
-
-    .theme-dark {
-      /* Tema: Sombras (STR Dark) */
-      --bg-dark-base: #06070c;
-      --bg-dark-surface: #0b0d14;
-      --bg-dark-panel: #11131e;
-      --bg-dark-panel-hover: #191c2b;
-      --border-color: #2a2e3d;
-      --text-primary: #e2d8c3;
-      --text-secondary: #a89f8a;
-      --text-muted: #6b6354;
-      --gold-primary: #c9933a;
-      --gold-secondary: #d4af37;
-      --gold-glow: rgba(201, 147, 58, 0.3);
-      --glass-bg: rgba(17, 19, 30, 0.75);
-      --glass-backdrop: blur(12px);
-
-      /* Botões sem imagens */
-      --card-btn-text-gradient: linear-gradient(135deg, var(--gold-primary), #ffffff);
-      --card-btn-text-shadow: 0 2px 12px var(--gold-glow);
-    }
-
-    .theme-classic {
-      /* Tema: Clássico (STR Classic) */
-      --bg-dark-base: #f0ece4;
-      --bg-dark-surface: #ffffff;
-      --bg-dark-panel: #ffffff;
-      --bg-dark-panel-hover: #f0ede6;
-      --border-color: #b0b8c8;
-      --text-primary: #2c3e50;
-      --text-secondary: #4a5568;
-      --text-muted: #7f8c8d;
-      --gold-primary: #e74c3c;
-      --gold-secondary: #c0392b;
-      --gold-glow: rgba(231, 76, 60, 0.2);
-      --glass-bg: rgba(255, 255, 255, 0.92);
-      --glass-backdrop: blur(8px);
-
-      /* Botões sem imagens: gradiente escuro de alto contraste (vermelho escuro para vermelho médio) */
-      --card-btn-text-gradient: linear-gradient(135deg, var(--gold-secondary), var(--gold-primary));
-      --card-btn-text-shadow: none;
-    }
-
-    body.theme-classic {
-      background: var(--bg-dark-base) !important;
-    }
-
-    .theme-classic header {
-      background: linear-gradient(185deg, #2c3e50 0%, #1a252f 100%) !important;
-      border-bottom: 2px solid #e74c3c !important;
-    }
-
-    .theme-classic header::after {
-      display: none !important;
-    }
-
-    .theme-classic .header-title {
-      color: #ecf0f1 !important;
-      -webkit-text-fill-color: #ecf0f1 !important;
-      background: none !important;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
-    }
-
-    .theme-classic .header-subtitle {
-      color: rgba(255, 255, 255, 0.75) !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    .theme-classic .header-home-btn {
-      color: #ecf0f1 !important;
-      border-color: rgba(255, 255, 255, 0.2) !important;
-      background: rgba(0, 0, 0, 0.2) !important;
-    }
-
-    .theme-classic .header-home-btn:hover {
-      border-color: #e74c3c !important;
-      box-shadow: 0 0 10px rgba(231, 76, 60, 0.3) !important;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: var(--bg-dark-base);
-      background-image: radial-gradient(circle at center, var(--bg-dark-surface) 0%, var(--bg-dark-base) 100%);
-      color: var(--text-primary);
-      font-family: var(--font-body);
-      min-height: 100vh;
-      padding-bottom: 40px;
-      transition: background-color 0.35s ease, color 0.35s ease;
-      overflow-x: hidden;
-    }
-
-    /* ===== HEADER ===== */
-    header {
-      position: relative;
-      text-align: center;
-      padding: 40px 60px 28px;
-      z-index: 10;
-    }
-
-    header::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
-      box-shadow: 0 0 10px var(--gold-glow);
-    }
-
-    .header-title {
-      font-family: "Tormenta", var(--font-heading);
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 900;
-      letter-spacing: 2px;
-      background: linear-gradient(135deg, var(--gold-primary), #ffffff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-      margin-bottom: 8px;
-    }
-
-    .header-subtitle {
-      color: var(--text-secondary);
-      font-size: 1rem;
-      max-width: 500px;
-      margin: 0 auto;
-      opacity: 0.9;
-    }
-
-    .header-btns {
-      position: absolute;
-      top: 50%;
-      right: 20px;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      z-index: 10;
-    }
-
-    .header-home-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-heading);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      line-height: 1;
-      background: rgba(0, 0, 0, 0.15);
-      border: 1px solid var(--border-color);
-      color: var(--gold-primary);
-      padding: 7px 12px;
-      border-radius: 8px;
-      gap: 5px;
-    }
-
-    .header-home-btn:hover {
-      border-color: var(--gold-primary);
-      box-shadow: 0 0 10px var(--gold-glow);
-    }
-
-    /* ===== THEME SWITCHER ===== */
-    .theme-switcher {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 3px;
-      transition: border-color 0.25s ease;
-    }
-
-    .theme-btn {
-      background: transparent;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 1rem;
-      width: 32px;
-      height: 32px;
-      display: grid;
-      place-items: center;
-      transition: background 0.25s ease, transform 0.1s;
-      opacity: 0.55;
-    }
-
-    .theme-btn:hover {
-      opacity: 1;
-      background: rgba(255, 255, 255, 0.1);
-      transform: scale(1.15);
-    }
-
-    .theme-btn.active {
-      opacity: 1;
-      background: rgba(255, 255, 255, 0.15);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
-    }
-
-    .theme-dark .theme-switcher {
-      border-color: rgba(201, 147, 58, 0.3);
-    }
-
-    .theme-classic .theme-switcher {
-      border-color: rgba(255, 255, 255, 0.25);
-      background: rgba(0, 0, 0, 0.2);
-    }
-
-    /* ===== CONTAINER ===== */
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 32px 16px;
-    }
-
-    /* ===== SEARCH BAR ===== */
-    .search-wrapper {
-      position: relative;
-      margin: 24px 0 20px;
-      max-width: 520px;
-    }
-
-    .search-wrapper input {
-      width: 100%;
-      padding: 12px 16px 12px 42px;
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-backdrop);
-      -webkit-backdrop-filter: var(--glass-backdrop);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      color: var(--text-primary);
-      font-family: var(--font-body);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .search-wrapper input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-wrapper input:focus {
-      border-color: var(--gold-primary);
-      box-shadow: 0 0 10px var(--gold-glow);
-    }
-
-    .search-wrapper .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 1rem;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .search-count {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin: 8px 0 4px 4px;
-    }
-
-    /* ===== BUSCA DENTRO DAS FERRAMENTAS ===== */
-    .deep-search {
-      display: none;
-      margin: 8px 0 24px;
-    }
-
-    .deep-search.visible {
-      display: block;
-    }
-
-    .deep-search-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 0 0 12px 4px;
-    }
-
-    .deep-search-header .section-title {
-      margin: 0;
-      padding: 0;
-      border: none;
-    }
-
-    .deep-search-status {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .deep-group {
-      margin-bottom: 14px;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      background: var(--bg-dark-panel);
-      overflow: hidden;
-    }
-
-    .deep-group-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--gold-primary);
-    }
-
-    .deep-group-title a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .deep-group-title a:hover {
-      text-decoration: underline;
-    }
-
-    .deep-group-count {
-      font-size: 0.72rem;
-      font-weight: 400;
-      color: var(--text-muted);
-    }
-
-    .deep-result {
-      display: block;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-color);
-      color: var(--text-primary);
-      text-decoration: none;
-      transition: background 0.2s ease;
-    }
-
-    .deep-result:last-of-type {
-      border-bottom: none;
-    }
-
-    .deep-result:hover,
-    .deep-result:focus-visible {
-      background: var(--bg-dark-panel-hover);
-      outline: none;
-    }
-
-    .deep-result-name {
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
-    .deep-result-cat {
-      margin-left: 6px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .deep-result-snippet {
-      margin-top: 3px;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      color: var(--text-secondary);
-    }
-
-    .deep-result mark {
-      background: var(--gold-glow);
-      color: var(--text-primary);
-      border-radius: 3px;
-      padding: 0 2px;
-    }
-
-    .deep-more {
-      display: block;
-      width: 100%;
-      padding: 8px 14px;
-      border: none;
-      border-top: 1px solid var(--border-color);
-      background: transparent;
-      color: var(--gold-primary);
-      font-family: var(--font-body);
-      font-size: 0.8rem;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .deep-more:hover {
-      background: var(--bg-dark-panel-hover);
-    }
-
-    /* ===== COLLAPSIBLE SECTIONS ===== */
-    .collapsible-section {
-      margin-bottom: 16px;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-      background: var(--bg-dark-panel);
-    }
-
-    .collapsible-section:hover {
-      border-color: var(--gold-primary);
-    }
-
-    .collapsible-section summary {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      background: var(--bg-dark-surface);
-      color: var(--text-primary);
-      position: relative;
-      transition: background-color 0.2s ease;
-    }
-
-    .collapsible-section summary:hover {
-      background: var(--bg-dark-panel-hover);
-    }
-
-    .collapsible-section summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .collapsible-section summary::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
-    }
-
-    .collapsible-section .section-title {
-      margin: 0;
-      padding: 0;
-      border: none;
-      flex: 1;
-    }
-
-    .collapsible-section .section-chevron {
-      font-size: 14px;
-      transition: transform 0.2s ease;
-      color: var(--gold-primary);
-      margin-left: 12px;
-      flex: 0 0 auto;
-    }
-
-    .collapsible-section[open] .section-chevron {
-      transform: rotate(180deg);
-    }
-
-    .collapsible-section .grid {
-      padding: 12px 16px 16px;
-    }
-
-    /* ===== CONTAINER ===== */
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 32px 16px;
-    }
-
-    .section-title {
-      font-family: var(--font-heading);
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--text-muted);
-      margin: 32px 0 14px 4px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    /* ===== GRID ===== */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 12px;
-    }
-
-    .card-btn {
-      position: relative;
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-backdrop);
-      -webkit-backdrop-filter: var(--glass-backdrop);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 18px 10px;
-      text-align: center;
-      text-decoration: none;
-      color: var(--text-primary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: all 0.25s ease;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-
-    .fav-btn {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      background: transparent;
-      border: none;
-      color: rgba(255, 255, 255, 0.2);
-      font-size: 1.25rem;
-      line-height: 1;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 6px;
-      transition: color 0.2s ease, transform 0.2s ease, filter 0.2s ease;
-      z-index: 5;
-    }
-
-    .theme-classic .fav-btn {
-      color: rgba(0, 0, 0, 0.2);
-    }
-
-    .fav-btn:hover {
-      color: #ffc107;
-      transform: scale(1.25);
-    }
-
-    .card-btn.is-favorite .fav-btn {
-      color: #ffb700;
-      filter: drop-shadow(0 0 6px rgba(255, 183, 0, 0.8));
-    }
-
-    .card-btn:hover {
-      border-color: var(--gold-primary);
-      box-shadow: 0 6px 20px var(--gold-glow);
-      transform: translateY(-3px);
-    }
-
-    .card-btn:active {
-      transform: scale(0.97);
-    }
-
-    .card-icon {
-      font-size: 2rem;
-      line-height: 1;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-      transition: opacity 0.3s ease;
-    }
-
-    .hide-images .card-icon {
-      opacity: 0;
-      pointer-events: none;
-      height: 0;
-      margin: 0;
-    }
-
-    .hide-images .card-btn {
-      gap: 0;
-      padding: 24px 10px;
-      justify-content: center;
-    }
-
-    .hide-images .card-btn span {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      font-family: var(--font-heading);
-      background: var(--card-btn-text-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: var(--card-btn-text-shadow);
-    }
-
-    #toggleImagesBtn {
-      display: none;
-    }
-
-    .card-btn span {
-      font-size: 0.85rem;
-      font-weight: 600;
-      line-height: 1.25;
-      transition: all 0.3s ease;
-    }
-
-    /* ===== ASSINATURA ===== */
-    .sig-wrap {
-      max-width: 1100px;
-      margin: 48px auto 20px;
-      padding: 0 16px;
-    }
-
-    .sig-card {
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-color);
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-backdrop);
-      -webkit-backdrop-filter: var(--glass-backdrop);
-      overflow: hidden;
-      transition: border-color 0.25s ease;
-    }
-
-    .sig-card:hover {
-      border-color: var(--gold-primary);
-    }
-
-    .sig-summary {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      background: var(--bg-dark-surface);
-      color: var(--text-primary);
-      position: relative;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .sig-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .sig-summary::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
-    }
-
-    .sig-summary-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .sig-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(201, 147, 58, 0.06);
-      border: 1px solid rgba(201, 147, 58, 0.2);
-      font-family: var(--font-heading);
-      font-weight: 700;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-      color: var(--gold-primary);
-      text-transform: uppercase;
-    }
-
-    .sig-title {
-      font-family: var(--font-heading);
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      letter-spacing: 0.5px;
-    }
-
-    .sig-summary-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text-secondary);
-    }
-
-    .sig-hint {
-      font-size: 12px;
-      opacity: 0.75;
-      white-space: nowrap;
-    }
-
-    .sig-chevron {
-      font-size: 14px;
-      transition: transform 0.2s ease;
-      color: var(--gold-primary);
-    }
-
-    .sig-card[open] .sig-chevron {
-      transform: rotate(180deg);
-    }
-
-    .sig-body {
-      padding: 20px;
-      background: rgba(0, 0, 0, 0.02);
-    }
-
-    .sig-hero {
-      background: var(--bg-dark-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .sig-h3 {
-      font-family: var(--font-heading);
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--gold-primary);
-      margin-bottom: 10px;
-    }
-
-    .sig-p {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
-
-    .sig-p:last-child {
-      margin-bottom: 0;
-    }
-
-    .sig-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 16px;
-    }
-
-    .sig-col {
-      background: var(--bg-dark-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 18px;
-    }
-
-    .sig-h4 {
-      font-family: var(--font-heading);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      margin-bottom: 14px;
-    }
-
-    .sig-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      background: var(--bg-dark-panel);
-      transition: all 0.2s ease;
-      margin-bottom: 12px;
-      text-decoration: none;
-    }
-
-    .sig-link:hover {
-      transform: translateY(-2px);
-      border-color: var(--gold-primary);
-      box-shadow: 0 4px 12px var(--gold-glow);
-    }
-
-    .sig-link-main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .sig-link-name {
-      font-weight: 600;
-      color: var(--text-primary);
-      font-size: 14px;
-      line-height: 1.25;
-    }
-
-    .sig-link-url {
-      color: var(--text-muted);
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-
-    .sig-ext {
-      color: var(--gold-secondary);
-      font-size: 14px;
-      flex: 0 0 auto;
-    }
-
-    .sig-note {
-      margin-top: 14px;
-      border-radius: var(--radius-md);
-      border: 1px dashed var(--border-color);
-      background: rgba(0, 0, 0, 0.01);
-      padding: 12px;
-    }
-
-    .sig-note-title {
-      font-family: var(--font-heading);
-      font-weight: 700;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: var(--gold-secondary);
-      margin-bottom: 6px;
-    }
-
-    .sig-note-text {
-      color: var(--text-secondary);
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .sig-footer {
-      margin-top: 18px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      background: var(--bg-dark-surface);
-      display: flex;
-      justify-content: center;
-    }
-
-    .sig-footer-text {
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 768px) {
-      header {
-        padding: 30px 16px 24px;
-      }
-
-      .header-title {
-        font-size: clamp(1.5rem, 6vw, 2rem);
-      }
-
-      .header-btns {
-        position: static;
-        transform: none;
-        justify-content: center;
-        margin-top: 12px;
-      }
-
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-
-      .card-btn {
-        padding: 14px 8px;
-      }
-
-      .card-icon {
-        font-size: 1.6rem;
-      }
-
-      .card-btn span {
-        font-size: 0.8rem;
-      }
-
-      .sig-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .sig-hint {
-        display: none;
-      }
-    }
-
-    .card-icon {
-      width: 100%;
-      max-width: 160px;
-      height: auto;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 400px) {
-      .grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de Atributos</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="style.css" rel="stylesheet" />
 </head>
 
 <body>
-
-  <header>
-    <h1 class="header-title">Arsenal do Mestre</h1>
-    <p class="header-subtitle">Ferramentas essenciais para Tormenta20</p>
+  <header class="header">
+    <h1 class="header-title">Calculadora de Atributos</h1>
     <div class="header-btns">
-      <!-- Theme Switcher -->
+      <a href="../index.html" class="header-home-btn" title="Arsenal do Mestre">🏠 Hub</a>
       <div class="theme-switcher" id="theme-switcher">
         <button class="theme-btn" data-theme="blood" title="Tema Sangue (padrão)">🩸</button>
         <button class="theme-btn" data-theme="dark" title="Tema Sombras (STR escuro)">🌑</button>
         <button class="theme-btn" data-theme="classic" title="Tema Clássico (STR claro)">📜</button>
       </div>
-      <button class="header-home-btn" id="toggleImagesBtn" title="Ocultar/Mostrar imagens" onclick="toggleImages()">
-        <span id="toggleImagesIcon">👁️</span>
-        <span id="toggleImagesText">Imagens</span>
-      </button>
     </div>
+    <p class="header-subtitle">Distribua pontos, aplique bônus raciais e gere um prompt para seu personagem.</p>
   </header>
 
+  <!-- Botão de configurações (flutuante) -->
+  <button class="selector-button" id="config-button" aria-label="Abrir configurações" title="Configurações">
+    <i class="fa-solid fa-gear selector-icon"></i>
+  </button>
+
+  <!-- Modal de configurações -->
+  <div class="modal-overlay" id="configOverlay"></div>
+  <div class="modal" id="configModal" aria-hidden="true">
+    <div class="modal-content options-box" id="opcoes" role="dialog" aria-modal="true" aria-label="Configurações">
+      <button class="modal-close close-button" id="close-config-button" aria-label="Fechar"><i
+          class="fa-solid fa-xmark"></i></button>
+
+      <div class="modal-header">
+        <h2 class="modal-title">Configurações</h2>
+        <span class="modal-price">Personalize</span>
+      </div>
+
+      <div class="modal-section">
+        <p style="margin:0 0 10px;color:#374151">Mude como a calculadora se comporta.</p>
+
+        <div class="config-row">
+          <div class="toggle">
+            <input type="checkbox" id="togglePontos">
+            <label class="slider" for="togglePontos"></label>
+          </div>
+          <span>Pontos editáveis</span>
+        </div>
+
+        <div class="config-row" style="margin-top:10px">
+          <div class="toggle">
+            <input type="checkbox" id="toggleOutrosInput">
+            <label class="slider" for="toggleOutrosInput"></label>
+          </div>
+          <span>Sessão “Outros” para cálculo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <main class="container">
+    <div class="container-grid calc-grid">
+      <!-- COLUNA ESQUERDA -->
+      <section class="filters-section">
+        <div class="calc-left-top">
+          <button type="button" class="filter-btn" id="reset-button">Reset</button>
+          <button type="button" class="filter-btn" id="enviar-ficha-button">🚀 Enviar para a Ficha</button>
+          <a href="../compendio/index.html" class="filter-btn" id="compendio-button"
+            title="Voltar ao Compêndio de Raças">← Compêndio</a>
+        </div>
 
-    <!-- Seção de Favoritos -->
-    <div id="fav-section" style="display: none;">
-      <div class="section-title">⭐ Favoritos</div>
-      <div class="grid" id="fav-grid"></div>
+        <div style="margin-top:6px">
+          <details class="fold">
+            <summary class="fold-summary">
+              Raças Adicionais
+              <span class="fold-hint">abrir</span>
+            </summary>
+
+            <div class="checklist fold-body">
+              <label class="check">
+                <input type="checkbox" id="ghanorCheckbox" class="race-filter" data-race-type="ghanor" checked>
+                <span>Raças de Ghanor</span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" id="ameacasCheckbox" class="race-filter" data-race-type="ameacas" checked>
+                <span>Raças do Ameaças</span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" id="dhCheckbox" class="race-filter" data-race-type="DHracas" checked>
+                <span>Raças do Heróis de Arton</span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" id="outrasCheckbox" class="race-filter" data-race-type="outraRaca" checked>
+                <span>Raças de outros locais</span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" id="dragaobrasilCheckbox" class="race-filter" data-race-type="dragaobrasil" checked>
+                <span>Raças do Dragão Brasil</span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" id="bestiarioCheckbox" class="race-filter" data-race-type="bestiario" checked>
+                <span>Raças do Bestiário de Arton</span>
+              </label>
+            </div>
+          </details>
+
+
+          <label class="field-label" for="raca">
+            <h2 class="section-title">Raças</h2>
+          </label>
+          <select id="raca">
+            <option value="outros" selected>Outros</option>
+          </select>
+        </div>
+
+        <h3 class="section-title" style="margin-top:8px">Habilidades de raça</h3>
+        <p id="bonusMessage" class="destaque-mensagem"></p>
+        <div id="race-specific-options"></div>
+
+        <!-- Poderes raciais em sanfona (preenchidos por renderRacialPowers) -->
+        <div id="racial-powers-list"></div>
+        <div id="licantropia-container"></div>
+        <div id="licantropia-powers-list"></div>
+
+      </section>
+
+
+      <!-- COLUNA DIREITA -->
+      <section class="inventory-container calc-panel">
+        <div class="calc-points">
+          <span class="calc-points-label">Pontos disponíveis</span>
+          <span class="badge" id="pontos_disponiveis">10</span>
+
+          <span class="points-meta-label">Total</span>
+          <span id="pontos_total" class="points-badge muted">10</span>
+
+          <span class="points-meta-label">Gastos</span>
+          <span id="pontos_gastos" class="points-badge muted">0</span>
+
+
+          <input type="number" value="10" id="pontosInput" class="hidden pontos-input" />
+          <button id="salvarPontos" class="hidden filter-btn">Salvar</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="item-table" id="attribute-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Atributo</th>
+                <th>Valor</th>
+                <th>Racial</th>
+                <th class="outros-col">Outros</th>
+                <th class="total-col">Total</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
-    <div class="search-wrapper">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="Buscar ferramenta, magia, ameaça, item, poder..." oninput="filterCards()" autocomplete="off">
-    </div>
-    <div class="search-count" id="searchCount"></div>
-
-    <!-- Ferramentas para Jogadores -->
-    <details class="collapsible-section" open>
-      <summary>
-        <div class="section-title">🛡️ Ferramentas para Jogadores</div>
-        <span class="section-chevron">▾</span>
-      </summary>
-      <div class="grid">
-        <a href="ficha/index.html" class="card-btn" data-id="ficha">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'ficha')">★</button>
-          <img src="images/fichas.png" alt="Ícone de fichas" class="card-icon">
-          <span>Ficha T20</span>
-        </a>
-        <a href="forja/index.html" class="card-btn" data-id="forja">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'forja')">★</button>
-          <img src="images/fichas.png" alt="Ícone Forja de Heróis" class="card-icon">
-          <span>Forja de Heróis</span>
-        </a>
-        <a href="calculadora/index.html" class="card-btn" data-id="calculadora">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'calculadora')">★</button>
-          <img src="images/calculadora.png" alt="Ícone de calculadora" class="card-icon">
-          <span>Calc. Atributos</span>
-        </a>
-        <a href="golpe/index.html" class="card-btn" data-id="golpe">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'golpe')">★</button>
-          <img src="images/poderes.png" alt="Ícone de Golpe Pessoal" class="card-icon">
-          <span>Golpe Pessoal</span>
-        </a>
-        <a href="itens/index.html" class="card-btn" data-id="itens">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'itens')">★</button>
-          <img src="images/inventario.png" alt="Ícone de Inventário" class="card-icon">
-          <span>Inventário</span>
-        </a>
-        <a href="parceiros/index.html" class="card-btn" data-id="parceiros">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'parceiros')">★</button>
-          <img src="images/parceiros.png" alt="Ícone de montarias e parceiros" class="card-icon">
-          <span>Montarias e Parceiros</span>
-        </a>
-        <a href="negocios/index.html" class="card-btn" data-id="negocios">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'negocios')">★</button>
-          <img src="images/inventario.png" alt="Ícone de negócios" class="card-icon">
-          <span>Domínios & Negócios</span>
-        </a>
-      </div>
-    </details>
-
-    <!-- Ferramentas para Mestres -->
-    <details class="collapsible-section" open>
-      <summary>
-        <div class="section-title">👑 Ferramentas para Mestres</div>
-        <span class="section-chevron">▾</span>
-      </summary>
-      <div class="grid">
-        <a href="combate/index.html" class="card-btn" data-id="combate">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'combate')">★</button>
-          <img src="images/combate.png" alt="Ícone de combate" class="card-icon">
-          <span>Combate</span>
-        </a>
-        <a href="Gerador/index.html" class="card-btn" data-id="gerador">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'gerador')">★</button>
-          <img src="images/ameacas.png" alt="Ícone do Gerador de Ameaças" class="card-icon">
-          <span>Gerador de Ameaças</span>
-        </a>
-        <a href="calculadoraND_Tormenta/index.html" class="card-btn" data-id="calculadoraND_Tormenta">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'calculadoraND_Tormenta')">★</button>
-          <img src="images/nd.png" alt="Ícone de Calculadora de ND" class="card-icon">
-          <span>Calc. de ND</span>
-        </a>
-        <a href="EncontrosAleatorios/index.html" class="card-btn" data-id="EncontrosAleatorios">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'EncontrosAleatorios')">★</button>
-          <img src="images/encontros.png" alt="Ícone de Encontros Aleatórios" class="card-icon">
-          <span>Encontros Aleatórios</span>
-        </a>
-        <a href="espolio/index.html" class="card-btn" data-id="espolio">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'espolio')">★</button>
-          <img src="images/inventario.png" alt="Ícone de Espólio" class="card-icon">
-          <span>Espólio</span>
-        </a>
-        <a href="perigos/index.html" class="card-btn" data-id="perigos">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'perigos')">★</button>
-          <img src="images/perigos.png" alt="Ícone de perigos" class="card-icon">
-          <span>Perigos Complexos & Diversos</span>
-        </a>
-        <a href="libertacao/index.html" class="card-btn" data-id="libertacao">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'libertacao')">★</button>
-          <img src="images/npc.png" alt="Ícone de NPCs" class="card-icon">
-          <span>Ajuda Libertação</span>
-        </a>
-        <a href="campanha/index.html" class="card-btn" data-id="campanha">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'campanha')">★</button>
-          <img src="images/missoes.png" alt="Ícone de missoes" class="card-icon">
-          <span>Missões</span>
-        </a>
-      </div>
-    </details>
-
-    <!-- Consulta & Regras -->
-
-    <details class="collapsible-section" open>
-
-      <summary>
-        <div class="section-title">📜 Consulta & Regras</div>
-        <span class="section-chevron">▾</span>
-      </summary>
-      <div class="grid">
-        <a href="STR/index.html" class="card-btn" data-id="str">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'str')">★</button>
-          <img src="images/STR.png" alt="Ícone de STR" class="card-icon">
-          <span><span style="font-size: 2em;">STR</span> |<br> Breves Jornadas</span>
-        </a>
-        <a href="grimorio/index.html" class="card-btn" data-id="grimorio">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'grimorio')">★</button>
-          <img src="images/grimorio.png" alt="Ícone de grimorio" class="card-icon">
-          <span>Grimório</span>
-        </a>
-        <a href="poderes/index.html" class="card-btn" data-id="poderes">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'poderes')">★</button>
-          <img src="images/poderes.png" alt="Ícone de Poderes" class="card-icon">
-          <span>Origens, Poderes e Distinções</span>
-        </a>
-        <a href="ameacas/index.html" class="card-btn" data-id="ameacas">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'ameacas')">★</button>
-          <img src="images/ameacas.png" alt="Ícone de ameacas" class="card-icon">
-          <span>Ameaças</span>
-        </a>
-        <a href="compendio/index.html" class="card-btn" data-id="compendio">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'compendio')">★</button>
-          <img src="images/fichas.png" alt="Ícone do Compêndio de Raças" class="card-icon">
-          <span>Compêndio de Arton</span>
-        </a>
-        <a href="https://fichasdenimb.com.br/mapadearton" target="_blank" rel="noopener noreferrer" class="card-btn" data-id="mapaArton">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'mapaArton')">★</button>
-          <img src="images/STR.png" alt="Ícone do Mapa de Arton" class="card-icon">
-          <span>Mapa de Arton</span>
-        </a>
-      </div>
-    </details>
-
-    <!-- Mesa & Utilitários -->
-    <details class="collapsible-section" open>
-      <summary>
-        <div class="section-title">🎲 Mesa & Utilitários</div>
-        <span class="section-chevron">▾</span>
-      </summary>
-      <div class="grid">
-        <a href="Vtt/index.html" class="card-btn" data-id="vtt">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'vtt')">★</button>
-          <img src="images/vtt.png" alt="Ícone VTT" class="card-icon">
-          <span>VTT</span>
-        </a>
-        <a href="dados/index.html" class="card-btn" data-id="dados">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'dados')">★</button>
-          <img src="images/dados.png" alt="Ícone de dados" class="card-icon">
-          <span>Dados</span>
-        </a>
-        <a href="macrosroll20/index.html" class="card-btn" data-id="macrosroll20">
-          <button class="fav-btn" title="Favoritar" onclick="toggleFav(event, 'macrosroll20')">★</button>
-          <img src="images/roll20.png" alt="Ícone de roll20" class="card-icon">
-          <span>Macros Roll20</span>
-        </a>
-
-      </div>
-    </details>
-
-    <!-- Resultados dentro das ferramentas (busca global) -->
-    <section class="deep-search" id="deepSearch" aria-live="polite">
-      <div class="deep-search-header">
-        <div class="section-title">🔎 Dentro das ferramentas</div>
-        <span class="deep-search-status" id="deepSearchStatus"></span>
-      </div>
-      <div id="deepSearchResults"></div>
-    </section>
 
   </main>
-
-  <section class="sig-wrap">
+  <!-- ASSINATURA / CRÉDITOS (STR-style) -->
+  <section class="sig-wrap" aria-label="Sobre e créditos">
     <details class="sig-card">
       <summary class="sig-summary">
         <div class="sig-summary-left">
@@ -1164,71 +191,136 @@
           <h3 class="sig-h3">Quem fez isso?</h3>
           <p class="sig-p">
             Olá! Meu nome é <strong>Nicholas Lemos</strong>.
-            Sou jogador de RPG, desenvolvedor de software e entusiasta de ferramentas para
-            <strong>Tormenta20</strong>.
+            Sou jogador de RPG, desenvolvedor de software e entusiasta de ferramentas para <strong>Tormenta20</strong>.
           </p>
           <p class="sig-p">
-            Criei este arsenal porque senti falta de ferramentas
-            <strong>rápidas, claras e pensadas para a mesa</strong>, especialmente para mestres que lidam com muitos
-            inimigos, condições e regras ao mesmo tempo. A ideia é manter tudo <strong>visível, acessível e sem quebrar
-              o
+            Criei esta <strong>Calculadora de Atributos</strong> porque senti falta de uma ferramenta
+            <strong>rápida, clara e pensada para a mesa</strong>, especialmente para mestres que lidam com muitos
+            inimigos,
+            condições e rodadas ao mesmo tempo. A ideia é manter tudo <strong>visível, acessível e sem quebrar o
               ritmo</strong>.
           </p>
           <p class="sig-p">
             Feedbacks, sugestões e ideias são sempre bem-vindos.
           </p>
         </div>
+        <div class="sig-col">
+          <h4 class="sig-h4">Contato</h4>
+
+          <a class="sig-link"
+            href="https://api.whatsapp.com/send/?phone=5531992825753&text=Ol%C3%A1%2C+gostaria+de+tirar+uma+d%C3%BAvida.&type=phone_number&app_absent=0"
+            target="_blank" rel="noopener noreferrer">
+            <div class="sig-link-main">
+              <span class="sig-link-name">WhatsApp</span>
+              <span class="sig-link-url">Fale comigo diretamente</span>
+            </div>
+            <span class="sig-ext">↗</span>
+          </a>
+
+          <a class="sig-link" href="https://www.linkedin.com/in/nicholas-lemos/" target="_blank"
+            rel="noopener noreferrer">
+            <div class="sig-link-main">
+              <span class="sig-link-name">LinkedIn</span>
+              <span class="sig-link-url">Perfil profissional</span>
+            </div>
+            <span class="sig-ext">↗</span>
+          </a>
+
+          <a class="sig-link" href="https://github.com/nicholemos" target="_blank" rel="noopener noreferrer">
+            <div class="sig-link-main">
+              <span class="sig-link-name">GitHub</span>
+              <span class="sig-link-url">Repositórios e projetos</span>
+            </div>
+            <span class="sig-ext">↗</span>
+          </a>
+
+          <div class="sig-note sig-cta">
+            <div class="sig-note-title">Que tal um site para você?</div>
+            <div class="sig-note-text">
+              Dê uma olhada no modelo de site e me chame para conversarmos.
+              <br>
+              <a href="https://nicholemos.github.io/arsenal/" target="_blank" rel="noopener noreferrer">
+                https://nicholemos.github.io/arsenal/
+              </a>
+            </div>
+          </div>
+        </div>
+        <br>
         <div class="sig-grid">
           <div class="sig-col">
-            <h4 class="sig-h4">Contato</h4>
+            <h4 class="sig-h4">Conheça meus outros projetos</h4>
 
-            <a class="sig-link"
-              href="https://api.whatsapp.com/send/?phone=5531992825753&text=Ol%C3%A1%2C+gostaria+de+tirar+uma+d%C3%BAvida.&type=phone_number&app_absent=0"
-              target="_blank" rel="noopener noreferrer">
-              <div class="sig-link-main">
-                <span class="sig-link-name">WhatsApp</span>
-                <span class="sig-link-url">Fale comigo diretamente</span>
-              </div>
-              <span class="sig-ext">↗</span>
-            </a>
-
-            <a class="sig-link" href="https://www.linkedin.com/in/nicholas-lemos/" target="_blank"
+            <a class="sig-link" href="https://nicholemos.github.io/arsenal/STR" target="_blank"
               rel="noopener noreferrer">
               <div class="sig-link-main">
-                <span class="sig-link-name">LinkedIn</span>
-                <span class="sig-link-url">Perfil profissional</span>
+                <span class="sig-link-name">STR – Supremo Tribunal Regreiro</span>
+                <span class="sig-link-url">nicholemos.github.io/STR</span>
               </div>
-              <span class="sig-ext">↗</span>
+              <span class="sig-ext" aria-hidden="true">↗</span>
             </a>
 
-            <a class="sig-link" href="https://github.com/nicholemos" target="_blank" rel="noopener noreferrer">
+            <a class="sig-link" href="../ficha/index.html" target="_blank" rel="noopener noreferrer">
               <div class="sig-link-main">
-                <span class="sig-link-name">GitHub</span>
-                <span class="sig-link-url">Repositórios e projetos</span>
+                <span class="sig-link-name">Ficha Automática de Tormenta20</span>
+                <span class="sig-link-url">../ficha/</span>
               </div>
-              <span class="sig-ext">↗</span>
+              <span class="sig-ext" aria-hidden="true">↗</span>
             </a>
 
-            <div class="sig-note">
-              <div class="sig-note-title">Que tal um site para você?</div>
-              <div class="sig-note-text">
-                Dê uma olhada no modelo de site e me chame para conversarmos.
-                <br>
-                <a href="https://nicholemos.github.io/arsenal/" target="_blank" rel="noopener noreferrer">
-                  https://nicholemos.github.io/arsenal/
-                </a>
+            <a class="sig-link" href="https://nicholemos.github.io/arsenal/itens/" target="_blank"
+              rel="noopener noreferrer">
+              <div class="sig-link-main">
+                <span class="sig-link-name">Compilado de Itens</span>
+                <span class="sig-link-url">nicholemos.github.io/itens</span>
               </div>
-            </div>
+              <span class="sig-ext" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="sig-link" href="https://nicholemos.github.io/arsenal/poderes/" target="_blank"
+              rel="noopener noreferrer">
+              <div class="sig-link-main">
+                <span class="sig-link-name">Compilado de Poderes</span>
+                <span class="sig-link-url">nicholemos.github.io/poderes</span>
+              </div>
+              <span class="sig-ext" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="sig-link" href="https://nicholemos.github.io/arsenal/calculadora/" target="_blank"
+              rel="noopener noreferrer">
+              <div class="sig-link-main">
+                <span class="sig-link-name">Calculadora de Atributos</span>
+                <span class="sig-link-url">nicholemos.github.io/calculadora</span>
+              </div>
+              <span class="sig-ext" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="sig-link" href="https://nicholemos.github.io/arsenal/EncontrosAleatorios/" target="_blank"
+              rel="noopener noreferrer">
+              <div class="sig-link-main">
+                <span class="sig-link-name">Encontros Aleatórios</span>
+                <span class="sig-link-url">nicholemos.github.io/EncontrosAleatorios</span>
+              </div>
+              <span class="sig-ext" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="sig-link" href="https://nicholemos.github.io/arsenal/calculadoraND_Tormenta/" target="_blank"
+              rel="noopener noreferrer">
+              <div class="sig-link-main">
+                <span class="sig-link-name">Calculadora de ND</span>
+                <span class="sig-link-url">nicholemos.github.io/calculadoraND_Tormenta</span>
+              </div>
+              <span class="sig-ext" aria-hidden="true">↗</span>
+            </a>
           </div>
 
           <div class="sig-col">
             <h4 class="sig-h4">Este projeto</h4>
 
-            <a class="sig-link" href="https://nicholemos.github.io/arsenal/combate/" target="_blank"
-              rel="noopener noreferrer">
+            <a class="sig-link sig-link-primary" href="https://nicholemos.github.io/arsenal/calculadora/"
+              target="_blank" rel="noopener noreferrer">
               <div class="sig-link-main">
-                <span class="sig-link-name">Gerenciador de Combate – Tormenta20</span>
-                <span class="sig-link-url">nicholemos.github.io/combate</span>
+                <span class="sig-link-name">Calculadora de Atributos – Tormenta20</span>
+                <span class="sig-link-url">nicholemos.github.io/calculadora</span>
               </div>
               <span class="sig-ext" aria-hidden="true">↗</span>
             </a>
@@ -1240,6 +332,8 @@
               </div>
             </div>
           </div>
+
+
         </div>
 
         <div class="sig-footer">
@@ -1249,363 +343,46 @@
     </details>
   </section>
 
+
+  <!-- Dados das raças (RACE_DATA, SURAGEL_HERANCAS) -->
+  <script src="../grimorio/spells_db.js"></script>
+  <script src="racas.js"></script>
+  <!-- Raças do Dragão Brasil (mescla em RACE_DATA) -->
+  <script src="racas_dragaobrasil.js"></script>
+  <!-- Lógica da calculadora -->
+  <script src="script.js"></script>
+  <!-- Tema (o script fica no fim do body, então os botões já existem) -->
   <script>
     (function () {
-      var body = document.body;
-      var key = 't20_theme'; // Sincronizado com o bestiário (ameacas)
+      var KEY = 't20_theme';
+      var root = document.documentElement, body = document.body;
 
       function applyTheme(theme) {
-        // Remove classes antigas de tema
-        body.classList.remove('theme-dark', 'theme-classic');
-
-        // Aplica o novo tema no body (se não for o padrão 'blood')
-        if (theme === 'dark') {
-          body.classList.add('theme-dark');
-        } else if (theme === 'classic') {
-          body.classList.add('theme-classic');
-        }
-
-        // Atualiza a classe ativa nos botões do seletor
-        document.querySelectorAll('.theme-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-theme') === theme);
+        ['dark', 'classic'].forEach(function (t) {
+          root.classList.toggle('theme-' + t, theme === t);
+          body.classList.toggle('theme-' + t, theme === t);
         });
-
-        localStorage.setItem(key, theme);
+        document.querySelectorAll('.theme-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        localStorage.setItem(KEY, theme);
       }
 
-      // Carrega o tema salvo com fallback de migração do antigo 'hubTheme'
-      var saved = localStorage.getItem(key);
+      // Migra a chave antiga, se existir
+      var saved = localStorage.getItem(KEY);
       if (!saved) {
-        var oldSaved = localStorage.getItem('hubTheme');
-        if (oldSaved === 'dark') saved = 'dark';
-        else if (oldSaved === 'classic' || oldSaved === 'light') saved = 'classic';
-        else saved = 'blood';
+        var old = localStorage.getItem('calculadoraTheme') || localStorage.getItem('hubTheme');
+        saved = old === 'dark' ? 'dark' : (old === 'classic' || old === 'light') ? 'classic' : 'blood';
       }
-
       applyTheme(saved);
 
-      // Adiciona o ouvinte de eventos aos botões
       document.querySelectorAll('.theme-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          applyTheme(btn.getAttribute('data-theme'));
-        });
+        btn.addEventListener('click', function () { applyTheme(btn.dataset.theme); });
       });
-    })();
-
-    function toggleImages() {
-      document.body.classList.toggle('hide-images');
-      const hidden = document.body.classList.contains('hide-images');
-      document.getElementById('toggleImagesIcon').textContent = hidden ? '🚫' : '👁️';
-      document.getElementById('toggleImagesText').textContent = hidden ? 'Imagens' : 'Imagens';
-      localStorage.setItem('t20_hideImages', hidden ? '1' : '0');
-    }
-    (function () {
-      const saved = localStorage.getItem('t20_hideImages');
-      if (saved === '0') {
-        document.body.classList.remove('hide-images');
-        document.getElementById('toggleImagesIcon').textContent = '👁️';
-      } else {
-        document.body.classList.add('hide-images');
-        document.getElementById('toggleImagesIcon').textContent = '🚫';
-      }
-    })();
-
-    function filterCards() {
-      var input = document.getElementById('searchInput').value.toLowerCase().trim();
-      var allCards = document.querySelectorAll('.collapsible-section .card-btn');
-      var visibleCount = 0;
-
-      allCards.forEach(function (card) {
-        var text = card.textContent.toLowerCase();
-        var match = text.indexOf(input) > -1;
-        card.style.display = match ? '' : 'none';
-        if (match) visibleCount++;
-      });
-
-      var countEl = document.getElementById('searchCount');
-      if (countEl) {
-        if (input.length > 0) {
-          countEl.textContent = visibleCount + ' ferramenta' + (visibleCount !== 1 ? 's' : '') + ' encontrada' + (visibleCount !== 1 ? 's' : '');
-        } else {
-          countEl.textContent = '';
-        }
-      }
-
-      var sections = document.querySelectorAll('.collapsible-section');
-      sections.forEach(function (sec) {
-        var cards = sec.querySelectorAll('.card-btn');
-        var hasVisible = false;
-        cards.forEach(function (c) {
-          if (c.style.display !== 'none') hasVisible = true;
-        });
-        sec.style.display = hasVisible ? '' : 'none';
-        if (input.length > 0 && hasVisible) {
-          sec.open = true;
-        }
-      });
-
-      if (window.buscaNasFerramentas) window.buscaNasFerramentas(input);
-    }
-
-    // ===== SISTEMA DE FAVORITOS =====
-    (function () {
-      var FAV_KEY = 't20_favorite_apps';
-
-      function getFavorites() {
-        try {
-          var favs = localStorage.getItem(FAV_KEY);
-          return favs ? JSON.parse(favs) : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveFavorites(favs) {
-        try {
-          localStorage.setItem(FAV_KEY, JSON.stringify(favs));
-        } catch (e) { }
-      }
-
-      window.toggleFav = function (e, id) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        var favs = getFavorites();
-        var index = favs.indexOf(id);
-        if (index > -1) {
-          favs.splice(index, 1);
-        } else {
-          favs.push(id);
-        }
-        saveFavorites(favs);
-        updateFavoritesUI();
-      };
-
-      function updateFavoritesUI() {
-        var favs = getFavorites();
-        var favSection = document.getElementById('fav-section');
-        var favGrid = document.getElementById('fav-grid');
-
-        // Atualizar os botões nos cards originais
-        var allCards = document.querySelectorAll('.card-btn[data-id]');
-        allCards.forEach(function (card) {
-          var id = card.getAttribute('data-id');
-          var isFav = favs.indexOf(id) > -1;
-          card.classList.toggle('is-favorite', isFav);
-          var btn = card.querySelector('.fav-btn');
-          if (btn) {
-            btn.title = isFav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos';
-          }
-        });
-
-        // Renderizar a grade de favoritos no topo
-        if (!favGrid || !favSection) return;
-        favGrid.innerHTML = '';
-
-        if (favs.length === 0) {
-          favSection.style.display = 'none';
-        } else {
-          favSection.style.display = 'block';
-          favs.forEach(function (id) {
-            var originalCard = document.querySelector('.container .grid:not(#fav-grid) .card-btn[data-id="' + id + '"]');
-            if (originalCard) {
-              var clone = originalCard.cloneNode(true);
-              favGrid.appendChild(clone);
-            }
-          });
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', updateFavoritesUI);
-      } else {
-        updateFavoritesUI();
-      }
     })();
   </script>
-
-
-  <script>
-    // ===== BUSCA DENTRO DAS FERRAMENTAS =====
-    // O índice (busca/indice-busca.js) é gerado por `node busca/gerar-indice.js`
-    // e só é baixado na primeira vez que alguém digita na busca.
-    (function () {
-      var MIN_CHARS = 3;
-      var POR_FERRAMENTA = 5;       // resultados visíveis antes de "mostrar mais"
-      var MAX_POR_FERRAMENTA = 60;  // teto por ferramenta
-      var CONTEXTO = 70;            // caracteres antes/depois do termo no trecho
-
-      var box = document.getElementById('deepSearch');
-      var resultsEl = document.getElementById('deepSearchResults');
-      var statusEl = document.getElementById('deepSearchStatus');
-      var indice = null, carregando = false, falhou = false;
-      var consultaPendente = '', timer = null;
-      var expandidos = {};
-
-      // Minúsculas sem acento, mantendo o mesmo comprimento do texto original
-      // (assim a posição encontrada serve para recortar o trecho original).
-      var ACENTOS = {};
-      'àáâãäåāăą'.split('').forEach(function (c) { ACENTOS[c] = 'a'; });
-      'çćĉċč'.split('').forEach(function (c) { ACENTOS[c] = 'c'; });
-      'èéêëēĕėęě'.split('').forEach(function (c) { ACENTOS[c] = 'e'; });
-      'ìíîïĩīĭįı'.split('').forEach(function (c) { ACENTOS[c] = 'i'; });
-      'ñńņň'.split('').forEach(function (c) { ACENTOS[c] = 'n'; });
-      'òóôõöøōŏő'.split('').forEach(function (c) { ACENTOS[c] = 'o'; });
-      'ùúûüũūŭůűų'.split('').forEach(function (c) { ACENTOS[c] = 'u'; });
-      'ýÿ'.split('').forEach(function (c) { ACENTOS[c] = 'y'; });
-      function normalizar(t) {
-        return String(t).replace(/İ/g, 'I').toLowerCase().replace(/[^\u0000-\u007f]/g, function (c) {
-          return ACENTOS[c] || c;
-        });
-      }
-
-      function escapar(t) {
-        return String(t).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
-      }
-
-      // Posição do termo só quando ele começa uma palavra
-      // ("palha" acha "Palha" e "palhaço", mas não "espalhar").
-      var LETRA = /[a-z0-9]/;
-      function acharInicioPalavra(normal, termo, desde) {
-        var pos = normal.indexOf(termo, desde || 0);
-        while (pos > 0 && LETRA.test(normal.charAt(pos - 1))) pos = normal.indexOf(termo, pos + 1);
-        return pos;
-      }
-
-      function destacar(original, normal, termo) {
-        var out = '', i = 0, pos;
-        while ((pos = acharInicioPalavra(normal, termo, i)) > -1) {
-          out += escapar(original.slice(i, pos)) + '<mark>' + escapar(original.slice(pos, pos + termo.length)) + '</mark>';
-          i = pos + termo.length;
-        }
-        return out + escapar(original.slice(i));
-      }
-
-      function trecho(texto, normal, pos, termo) {
-        var ini = Math.max(0, pos - CONTEXTO), fim = Math.min(texto.length, pos + termo.length + CONTEXTO);
-        // não corta palavras ao meio
-        if (ini > 0) { var esp = texto.indexOf(' ', ini); if (esp > -1 && esp < pos) ini = esp + 1; }
-        if (fim < texto.length) { var esp2 = texto.lastIndexOf(' ', fim); if (esp2 > pos + termo.length) fim = esp2; }
-        return (ini > 0 ? '… ' : '') + destacar(texto.slice(ini, fim), normal.slice(ini, fim), termo) + (fim < texto.length ? ' …' : '');
-      }
-
-      function carregarIndice() {
-        if (indice || carregando || falhou) return;
-        carregando = true;
-        statusEl.textContent = 'Carregando índice…';
-        var s = document.createElement('script');
-        s.src = 'busca/indice-busca.js';
-        s.onload = function () {
-          var dados = window.ARSENAL_INDICE_BUSCA;
-          carregando = false;
-          if (!dados) { falhou = true; statusEl.textContent = 'Índice de busca indisponível.'; return; }
-          indice = {
-            ferramentas: dados.ferramentas,
-            entradas: dados.entradas.map(function (e) {
-              return { f: e[0], titulo: e[1], cat: e[2], texto: e[3], tituloN: normalizar(e[1]), textoN: normalizar(e[3]) };
-            })
-          };
-          buscar(consultaPendente);
-        };
-        s.onerror = function () {
-          carregando = false; falhou = true;
-          statusEl.textContent = 'Não foi possível carregar o índice (busca/indice-busca.js).';
-        };
-        document.head.appendChild(s);
-      }
-
-      function buscar(consulta) {
-        var termo = normalizar(consulta.trim());
-        resultsEl.innerHTML = '';
-        if (termo.length < MIN_CHARS) { box.classList.remove('visible'); return; }
-        box.classList.add('visible');
-        if (!indice) { carregarIndice(); return; }
-
-        // Agrupa por ferramenta; nome que contém o termo vem antes.
-        var grupos = {};
-        indice.entradas.forEach(function (e) {
-          var noTitulo = acharInicioPalavra(e.tituloN, termo);
-          var noTexto = acharInicioPalavra(e.textoN, termo);
-          if (noTitulo < 0 && noTexto < 0) return;
-          var g = grupos[e.f] || (grupos[e.f] = { total: 0, itens: [] });
-          g.total++;
-          if (g.itens.length >= MAX_POR_FERRAMENTA * 3) return;
-          var peso = noTitulo === 0 ? (e.tituloN === termo ? 0 : 1) : noTitulo > 0 ? 2 : 3;
-          g.itens.push({ e: e, peso: peso, pos: noTexto, posTitulo: noTitulo });
-        });
-
-        var ids = Object.keys(grupos).sort(function (a, b) {
-          var pa = Math.min.apply(null, grupos[a].itens.map(function (x) { return x.peso; }));
-          var pb = Math.min.apply(null, grupos[b].itens.map(function (x) { return x.peso; }));
-          return pa - pb || grupos[b].total - grupos[a].total;
-        });
-
-        var totalGeral = 0;
-        ids.forEach(function (id) { totalGeral += grupos[id].total; });
-        statusEl.textContent = totalGeral
-          ? totalGeral + ' resultado' + (totalGeral !== 1 ? 's' : '') + ' em ' + ids.length + ' ferramenta' + (ids.length !== 1 ? 's' : '')
-          : 'Nenhum resultado dentro das ferramentas.';
-
-        var html = '';
-        ids.forEach(function (id) {
-          var g = grupos[id], ferr = indice.ferramentas[id];
-          g.itens.sort(function (a, b) { return a.peso - b.peso || a.e.titulo.localeCompare(b.e.titulo, 'pt'); });
-          var limite = expandidos[id] ? MAX_POR_FERRAMENTA : POR_FERRAMENTA;
-          var link = ferr.href + '?busca=' + encodeURIComponent(consulta.trim());
-
-          html += '<div class="deep-group">' +
-            '<div class="deep-group-title"><a href="' + escapar(link) + '">' + escapar(ferr.nome) + '</a>' +
-            '<span class="deep-group-count">' + g.total + ' resultado' + (g.total !== 1 ? 's' : '') + '</span></div>';
-
-          g.itens.slice(0, limite).forEach(function (x) {
-            var e = x.e;
-            var titulo = e.titulo.length > 140 ? e.titulo.slice(0, 137) + '…' : e.titulo;
-            var tituloN = e.tituloN.slice(0, titulo.length);
-            var snippet = x.pos > -1
-              ? trecho(e.texto, e.textoN, x.pos, termo)
-              : x.posTitulo + termo.length > titulo.length - 1
-                ? trecho(e.titulo, e.tituloN, x.posTitulo, termo)   // termo ficou fora do título encurtado
-                : escapar(e.texto.length > 160 ? e.texto.slice(0, 157) + '…' : e.texto);
-            html += '<a class="deep-result" href="' + escapar(link) + '">' +
-              '<span class="deep-result-name">' + destacar(titulo, tituloN, termo) + '</span>' +
-              '<span class="deep-result-cat">' + escapar(e.cat) + '</span>' +
-              (snippet ? '<div class="deep-result-snippet">' + snippet + '</div>' : '') +
-              '</a>';
-          });
-
-          if (g.total > limite && limite < MAX_POR_FERRAMENTA) {
-            html += '<button type="button" class="deep-more" data-ferramenta="' + id + '">Mostrar mais (' +
-              Math.min(g.total, MAX_POR_FERRAMENTA) + ')</button>';
-          } else if (g.total > MAX_POR_FERRAMENTA && expandidos[id]) {
-            html += '<a class="deep-more" href="' + escapar(link) + '">+' + (g.total - MAX_POR_FERRAMENTA) +
-              ' outros — abrir ' + escapar(ferr.nome) + '</a>';
-          }
-          html += '</div>';
-        });
-        resultsEl.innerHTML = html;
-      }
-
-      resultsEl.addEventListener('click', function (ev) {
-        var btn = ev.target.closest('.deep-more[data-ferramenta]');
-        if (!btn) return;
-        expandidos[btn.getAttribute('data-ferramenta')] = true;
-        buscar(consultaPendente);
-      });
-
-      window.buscaNasFerramentas = function (consulta) {
-        if (consulta !== consultaPendente) expandidos = {};
-        consultaPendente = consulta;
-        clearTimeout(timer);
-        timer = setTimeout(function () { buscar(consulta); }, 200);
-      };
-
-      // Baixa o índice assim que o usuário foca a busca, para a primeira consulta ser rápida.
-      document.getElementById('searchInput').addEventListener('focus', carregarIndice, { once: true });
-    })();
-  </script>
+  <!-- Abre o verbete vindo da busca do hub (?item=...) -->
+  <script src="../busca/receber-busca.js" data-ferramenta="calculadora"></script>
 </body>
 
 </html>
