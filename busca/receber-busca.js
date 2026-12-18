@@ -201,7 +201,7 @@
     },
 
     calculadora: async function () {
-      var nomeRaca = raca || item;
+      var nomeRaca = raca || item || termo;
       var seletorRaca = await esperar(function () { var s = document.getElementById('raca'); return s && s.options.length > 1 ? s : null; });
       if (!seletorRaca) return;
       // Raças de suplementos só entram no seletor com o filtro da fonte marcado.
