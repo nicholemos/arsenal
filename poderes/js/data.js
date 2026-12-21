@@ -10364,7 +10364,7 @@ const powersData = [
         category: "Megalokk",
         source: "deuses",
         req: "Devoto de Megalokk",
-        desc: "Armas naturais contam como favoritas. +2 dano com elas. Abençoar Arma afeta todas naturais sem custo extra."
+        desc: "Armas naturais contam como favoritas. +2 dano com elas. Abençoar Arma ou a magia Armamento da Natureza, afeta todas naturais sem custo extra."
     },
     {
         name: "Aventureiro Inquieto",
