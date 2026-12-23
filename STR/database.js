@@ -1,4 +1,93 @@
 const DATABASE = [
+
+  //DB 234
+  {
+    "id": "db234",
+    "label": "DB 234 (Dez/26)",
+    "artigos": [
+      {
+        "sistema": "Tormenta20",
+        "tags": [
+          "parceiros",
+          "montaria",
+          "tamanho",
+          "combate",
+          "regras"
+        ],
+        "pergunta": "Aos nossos supremos regreiros e combeiros, tenho uma dúvida. Montei um hobgoblin para a campanha de Fulgor dos Deuses que estamos jogando. Ele monta um warg chamado Grunge, de tamanho Grande, usando as regras do Ameaças de Arton. Como consta no livro básico, o personagem assume o tamanho do parceiro montaria quando montado. Como isso se aplica em bônus e penalidades de jogo?",
+        "conselheiro": "— Parceiro Marcus Oliveira, Orla do Dragão",
+        "resposta": "Saudações lupinas, parceiro! De fato, um personagem montado em um parceiro do tipo montaria assume sua categoria de tamanho para efeitos do espaço que ocupa e modificadores de Furtividade. Isso significa que o personagem ainda usa o próprio tamanho para determinar outros fatores, como bônus em manobras, alcance e o tamanho da arma que empunha. Como no nosso exemplo temos um personagem Médio com uma montaria Grande, ele ocupa 3m de espaço e sofre uma penalidade de –2 em Furtividade."
+      },
+      {
+        "sistema": "Tormenta20",
+        "tags": [
+          "obrigações e restrições",
+          "deuses",
+          "regras"
+        ],
+        "pergunta": "Salve, regreiros!\nExiste algum critério objetivo de “derrota” nas Obrigações e Restrições de Arsenal, ou vai do bom senso e interpretação do mestre?",
+        "conselheiro": "— Parceiro Vinicius Staub, Movimento RPG",
+        "resposta": "Saudações vitoriosas, conselheiro! Não existe um critério objetivo; cabe ao mestre determinar o que realmente é uma derrota (mas, no geral, verificar se há algo realmente em disputa é uma boa linha guia: por exemplo, verificar se a queda de braço que o devoto faz com alguém é uma disputa para determinar quem é de fato o mais forte ou se é apenas um passatempo). Arsenal inclusive ficaria orgulhoso se o jogador conseguisse convencer o mestre de que uma derrota na verdade foi apenas uma retirada estratégica! Afinal, se não há uma forma de vitória, o devoto deve criar uma."
+      },
+      {
+        "sistema": "Tormenta20",
+        "tags": [
+          "classes",
+          "poderes",
+          "parceiros",
+          "montaria",
+          "familiares"
+        ],
+        "pergunta": "Saudações, tribunal! Tenho duas perguntas:\n1) O poder de druida Companheiro Elemental (Heróis de Arton) permite escolher os elementais aquin’ne, t’peel, pakk ou terrier (de Ameaças de Arton) como parceiros. Porém, nenhum desses elementais tem regras para ser usado como parceiro, apenas como familiar. O poder ainda enfatiza que os bônus do parceiro aumentam conforme seu nível avança; o que isso quer dizer para esses elementais?\n2) Ainda sobre parceiros: se eu tiver um parceiro montaria e ele também for de algum outro tipo, por exemplo guardião, eu terei o bônus de guardião apenas se estiver montando nele?",
+        "conselheiro": "— Parceiro Gabriel Lencina, Orla do Dragão",
+        "resposta": "Saudações primordiais, parceiro! Vamos às suas respostas:\n1) De fato, atualmente familiares não possuem efeitos que progridem com o nível, então, como o efeito dos elementais do suplemento Ameaças de Arton é opcional ao efeito destruidor, atualmente isso não se aplica a eles. Mas quem sabe no futuro?\n2) Você precisa estar montado em um parceiro montaria para receber seus benefícios de montaria. Quaisquer benefícios de outro tipo do parceiro podem ser recebidos independente de estar montado ou não, desde que o parceiro esteja alocado ao personagem."
+      },
+      {
+        "sistema": "Tormenta20",
+        "tags": [
+          "poderes",
+          "magias",
+          "raças",
+          "classes",
+          "parceiros",
+          "regras"
+        ],
+        "pergunta": "Saudações, STR!\n1) Para fins de habilidades que ativam com acertos críticos, trocar um resultado de um teste de ataque por um 20 com Redirecionar Destino (Deuses de Arton) transforma o ataque em um acerto crítico?\n2) Se eu estiver abalado e receber imunidade a medo por um efeito, como a magia Heroísmo, eu continuo abalado?\n3) Se um goblin assumir uma Forma Selvagem Veloz e escolher deslocamento 15m, qual será seu deslocamento de escalada?\n4) O qareen precisa saber a magia pedida para receber um redutor de custo de Desejo ou basta ser capaz de lançá-la?\n5) Magias recebidas por raças (como Canção dos Mares das sereias/tritões ou Magia das Fadas das sílfides) contam como magias arcanas?\n6) Eu posso escolher os poderes Familiar de Trevas ou Familiar de Luz (Heróis de Arton) mesmo que seja um aggelus/sulfure de um reino divino específico?\n7) Para fins da habilidade racial Reptiliano, do troglodita, o que são “roupas pesadas”? Qualquer item de vestuário que conceda bônus ou alguma lista de itens específicos a critério do mestre?\n8) O que acontece quando um personagem com vulnerabilidade a fogo recebe imunidade a fogo por algum outro efeito, como Abraço da Fênix (Deuses de Arton)?\n9) O caminho do necromante (Heróis de Arton) tem algum equivalente para poder contabilizar como pré-requisito para poderes específicos? Como Caldeirão do Bruxo ou Fortalecimento Arcano?\n10) Um bárbaro com bônus temporário na Constituição aumenta seu limite de PM para usar o poder Vigor Primal?\n11) O custo em PM da magia descrito nos poderes de bardo Paródia e Prestidigitação é o custo de PM base da magia ou o custo de PM total usado pela criatura que o bardo viu usando a magia?\n12) Um Ofício usado com a habilidade de bardo Eclético ainda necessita de um Instrumento de Ofício para evitar a penalidade de –5?\n13) Atravessar o espaço ocupado por um inimigo conta como se aproximar de um inimigo para Ataque Acrobático?\n14) Magias simuladas e engenhocas funcionam normalmente contra golens com Imunidade a Magia?\n15) Se eu usar uma arma dupla, ela conta como duas armas para Bote?\n16) O que define “arma primária” e “arma secundária” em Bote e Chuva de Lâminas? A arma que eu faço meu segundo ataque ou é à escolha do jogador?\n17) Capangas podem ser escolhidos como um tipo de parceiro para o Melhor Amigo do treinador?\n18) A cota élfica conta como uma armadura leve apenas para aplicar Destreza na Defesa, mas ela ainda é uma armadura pesada para fins de poderes como Evasão?\n19) Magia Acelerada e Trama Célere (Heróis de Arton) podem ser usados na mesma rodada?\n20) Para Paixão: Hospitalidade (Heróis de Arton), minha habilidade Duelo precisa estar ativa para conceder o bônus aos meus aliados?",
+        "conselheiro": "— Parceiro Gustavo Estrela, Movimento RPG",
+        "resposta": "Saudações recordistas, conselheiro! Vamos às suas (muitas) respostas:\n1) Sim. Para todos os propósitos, é como se o valor substituído tivesse sido rolado assim por quem realizou a ação.\n2) Se ficar imune a um efeito, ele para de afetá-lo (ao menos enquanto a imunidade durar).\n3) O goblin terá deslocamento de escalada 15m.\n4) Basta ser capaz de lançá-la.\n5) Elas mantêm seu tipo normal (se for universal, escolha um, como o normal — a escolha não pode ser mudada).\n6) Sim.\n7) Roupas pesadas são roupas volumosas que cobrem a maior parte do corpo, a critério do mestre. Não se aplicam a todos os itens de vestuário: não há motivo para sapatos de camurça atrapalharem a Furtividade de um trog!\n8) A imunidade prevalece. In dubio pro immunitas.\n9) Não. Mas como necromante é uma classe variante, seu único poder de classe exclusivo (Ritual do Lich) tem como requisito seu nível de necromante.\n10) Sim.\n11) Conforme visto na página 7 do FAQ do sistema, a CD considera o custo total da magia.\n12) Sim. Eclético só permite que o bardo seja considerado treinado para o teste, mas ele ainda precisa das ferramentas adequadas.\n13) Com toda a certeza.\n14) Sim!\n15) Sim, uma arma dupla conta como uma arma de uma mão e como uma arma leve para fazer ataques adicionais, como Bote.\n16) A arma primária é a arma usada para fazer um ataque com a ação agredir. A arma secundária é a arma usada para fazer um ataque adicional com Ambidestria ou Estilo de Duas Armas. Frequentemente, a escolha ficará por conta do jogador e não fará diferença, mas, se uma das armas for leve e a outra não, a arma leve precisa ser a arma secundária.\n17) De forma alguma. Capanga não é um tipo de parceiro, apesar de usar regras similares. Um grupo de capangas conta como um parceiro para o limite de um personagem, mas trata-se de uma categoria de criaturas simplificadas (o que quer dizer que sim, o bônus em Pilotagem de uma tripulação acumula com o de um parceiro ajudante nessa perícia).\n18) Pela leitura mais rígida da regra, sim, e também para poderes como Encouraçado. Mas, se você pedir com jeitinho, talvez seu mestre deixe funcionar. Faz sentido, não faz?\n19) Não. Um personagem só pode lançar uma magia com execução de ação livre por rodada (Tormenta20, p. 173). Isso inclui magias afetadas por habilidades como Magia Acelerada e Trama Célere.\n20) Não. O bônus fornecido por Paixão: Hospitalidade é igual ao bônus máximo que a habilidade Duelo do cavaleiro em questão pode conceder, independente de estar ativa ou não. Por exemplo, no 12º nível o cavaleiro tem um bônus máximo de +4 com Duelo, desde que gaste 4 PM para ativar a habilidade. Mesmo que ele não esteja usando Duelo ou que tenha usado Duelo com um bônus de +2, por apenas 1 PM, seus aliados dentro da aura recebem +4 na Defesa e em testes de resistência."
+      },
+      {
+        "sistema": "Tormenta20",
+        "tags": [
+          "itens",
+          "itens mágicos",
+          "deuses",
+          "Ghanor",
+          "regras"
+        ],
+        "pergunta": "Salve, ministros do STR!\n1) Os benefícios dos bônus de ser um deus menor (Deuses de Arton), bases e domínios (Heróis de Arton) acumulam entre si?\n2) Em A Lenda de Ghanor RPG, é dito que o Arcanium tem que ser adicionado a um item superior. Um item de Arcanium pode ter uma melhoria de mortífice ou material especial?\n3) Um item mágico pode ser feito de Arcanium ou receber uma melhoria de mortífice?",
+        "conselheiro": "— Parceiro Fabio Luís, Movimento RPG",
+        "resposta": "Saudações galhofeiras, parceiro! Vamos às suas respostas:\n1) Como visto em Deuses de Arton, p. 234, os benefícios de Dádivas de deuses menores contam como bônus de estruturas e não se acumulam com os de bases, domínios e negócios (que também são bônus de estruturas). No entanto, outros benefícios, como o poder menor que ele concede (e também recebe), não são dádivas e seguem as regras normais de acúmulo (Tormenta20, p. 226).\n2) Não existe a melhoria material especial em A Lenda de Ghanor RPG justamente porque o Arcanium é o único tipo de material especial no cenário. Se utilizado em Tormenta20, o Arcanium seria um tipo de material especial, incompatível com os demais, mas manteria sua característica de não exigir uma melhoria para ser aplicado: em vez disso, usaria suas regras particulares. As melhorias de mortífice são um caso mais complicado. Itens de mortífice são feitos a partir de criaturas. Dessa forma, não podem receber aprimoramentos de material especial nem de similares, como Arcanium. Porém, se o mestre desejar um item realmente especial, como uma clava feita de Arcanium transformada em uma espada de lâmina serrilhada pela aplicação de dentes do devorador de mundos, uma exceção especial pode ser feita.\n3) Em teoria, sim, mas normalmente personagens jogadores de A Lenda de Ghanor RPG não podem criar itens mágicos, então eles teriam que encontrar um desses itens. E isso nunca foi visto."
+      },
+      {
+        "sistema": "Tormenta20",
+        "tags": [
+          "classes",
+          "itens",
+          "engenhocas",
+          "perícias",
+          "magias",
+          "poderes",
+          "regras"
+        ],
+        "pergunta": "Bom dia, ministros!\n1) O caminho do bruxo, do arcanista, menciona um chapéu em suas opções de foco. Chapéus são itens de vestuário, que são vestidos em vez de empunhados. Isso quer dizer que um bruxo que escolheu um chapéu como foco não precisa empunhá-lo?\n2) Uma engenhoca pode ser considerada um item vestido? Se sim, pode conceder um bônus além do efeito da engenhoca?\n3) Quando estou sob efeito da magia Voz Divina ou tenho um dos poderes entre Mestre dos Mares, Voz da Natureza ou Voz dos Monstros, eu ainda uso Diplomacia para meus testes ou posso usar Adestramento?\n4) O ermitão (Heróis de Arton) pode usar Empatia Selvagem para se comunicar com vegetais não inteligentes e espíritos. Ele usa Adestramento ou Diplomacia para lidar com essas criaturas?",
+        "conselheiro": "— Parceiro Julio Cesar, Movimento RPG",
+        "resposta": "Saudações silvestres, parceiro! Vamos às suas respostas:\n1) Não, o chapéu ainda deve ser empunhado para ser usado como foco. Pense no Presto de Caverna do Dragão. Ele tira o chapéu da cabeça e então puxa alguma magia de dentro dele. Além disso, se o chapéu não conceder bônus ao bruxo, sequer ocupa um espaço de item vestido.\n2) No momento da criação da engenhoca, o inventor decide se ela será empunhada ou vestida. Uma engenhoca não pode simultaneamente ser outro item: ela é criada com seu propósito específico e ocupa espaços por conta própria. Se um jogador quiser combinar um item já existente como uma engenhoca, pode considerar que a engenhoca é um anexo ao item, como um adorno em um chapéu (mas isso não tem implicações mecânicas, é apenas estético; por exemplo, se ele já for um item vestido, o personagem continua contando como vestindo dois itens etc.).\n3) Depende, mas cabe entender o quadro geral. Diplomacia é usada para barganhar, mudar atitude e persuadir criaturas com as quais você consegue se comunicar normalmente. Já Adestramento é usada para acalmar ou manejar animais, com os quais normalmente não se consegue falar. Um druida com Empatia Selvagem, no entanto, consegue fazer testes para mudar atitude e persuadir (mas não para barganha) usando Adestramento em vez de Diplomacia, pois sabe se comunicar com animais de forma alternativa. Já um personagem capaz de falar com animais de fato pode usar Diplomacia diretamente mesmo, em todos os seus usos. Além disso, esse personagem não precisa mais usar Adestramento para acalmar ou manejar animais, uma vez que pode falar diretamente com eles (pois a barreira de comunicação que essa perícia normalmente rompe, para esses fins, já foi vencida). Caso, mesmo assim, o animal não colabore, ele ainda pode tentar usar Diplomacia para conseguir o que quer (Adestramento não lhe é mais útil, pois trata-se de outro desafio a ser superado).\n4) Se precisar recorrer a essa habilidade para se comunicar com um espírito (como, por exemplo, um que não fala sua língua), Empatia Selvagem permitirá ao ermitão usar Adestramento para testes de mudar de atitude e persuasão, em vez de Diplomacia (Tormenta20, p. 118)."
+      }
+    ]
+  },
+
+  //DB 233 
   {
     "id": "db233",
     "label": "DB 233 (Nov/26)",
